@@ -9,3 +9,5 @@ __pycache__/
 # Local extras that are not part of the app
 till3d/
 screenshots/
+dist/
+node_modules/

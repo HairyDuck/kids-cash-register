@@ -1,40 +1,146 @@
-# Pip Stop
+<div align="center">
 
-A pretend shop till for children, built for a Raspberry Pi with a touchscreen and a USB barcode scanner. It also runs in any modern browser.
+<img src="docs/images/banner.svg" alt="Kids Cash Register: scan real barcodes, play shops, pay with pretend money" width="100%">
 
-Scan a real product and the till finds its name and photo online, says the name out loud and adds it to the basket with a pretend price. Children then pay with on-screen cash or a printed shop card.
+# Kids Cash Register
+
+**A free, open-source pretend play cash register for kids that scans real barcodes.**
+
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-0f7c78)](LICENSE)
+[![Tests](https://github.com/HairyDuck/kids-cash-register/actions/workflows/tests.yml/badge.svg)](https://github.com/HairyDuck/kids-cash-register/actions/workflows/tests.yml)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-d9483b)](CONTRIBUTING.md)
+[![Works on Raspberry Pi](https://img.shields.io/badge/works%20on-Raspberry%20Pi-6b4ea0?logo=raspberrypi&logoColor=white)](#raspberry-pi)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)](#docker)
+
+### [▶ Play now in your browser](https://hairyduck.github.io/kids-cash-register/)
+
+[Features](#features) · [What you need](#what-you-need) · [Get started](#get-started) · [Settings](#settings-for-grown-ups) · [Contribute](#help-make-it-better)
+
+<img src="docs/images/basket.png" alt="The main screen showing a scanned apple and a basket of groceries" width="800">
+
+</div>
+
+Turn an old touchscreen and a cheap barcode scanner into a toy till. Children scan real groceries, see each product's photo, hear its name and pay with play money. It was made for toddlers and grows with them through simple settings.
+
+## Features
+
+- 🛒 **Real products.** Names and photos come from free barcode databases, with no API keys.
+- 🔊 **Talking till.** Item names, prompts and a cheerful "Thank you!"
+- 🧸 **Made for little hands.** Big buttons, pictures instead of lots of words, and no dead ends.
+- 💳 **Cash or card.** Count out coins or scan a printed shop card.
+- 🎁 **Mystery items.** Unknown barcodes become a surprise, so play keeps going.
+- ⚙️ **Grows with your child.** One tap switches between *Little ones* and *Big kids*.
+- ✏️ **Your shop.** Rename items, set prices, pick icons and hide anything unsuitable.
+- 🔒 **Private.** No accounts, adverts or tracking.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/pay.png" alt="Choosing card or cash"><br><sub>Choose how to pay</sub></td>
+    <td width="50%"><img src="docs/images/cash.png" alt="Paying with big coins and notes"><br><sub>Count out coins and notes</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/thank-you.png" alt="Thank you screen with confetti"><br><sub>Celebrate every sale</sub></td>
+    <td><img src="docs/images/edit-item.png" alt="Editing an item and choosing an icon"><br><sub>Edit items and pick icons</sub></td>
+  </tr>
+</table>
 
 ## What you need
 
 You don't need much, and second-hand kit is fine.
 
-- **A touchscreen computer.** An old touchscreen laptop, Windows tablet or all-in-one PC will do, or a Raspberry Pi with a touchscreen. It needs to run Python and a modern browser such as Chrome, Edge or Firefox.
-- **A cheap USB barcode scanner.** Any basic one from eBay or Amazon should work, as long as it acts like a keyboard. Most do.
-- **Speakers (optional).** Built-in or plug-in speakers let the till talk and beep.
-- **A printer (optional).** For printing play cards on paper or card.
-- **An RFID reader and tags (optional, planned).** Tap-to-pay cards are on the wish list. RFID isn't supported yet, so hold off buying one for now.
-- **Internet access** the first time you scan each product.
+| | Item | Notes |
+|---|---|---|
+| 💻 | **A touchscreen computer** | An old touchscreen laptop, tablet or all-in-one PC, or a Raspberry Pi with a touchscreen |
+| 🔎 | **A cheap USB barcode scanner** | Any basic one from eBay or Amazon that acts like a keyboard. Most do |
+| 🔈 | Speakers *(optional)* | For speech and beeps |
+| 🖨️ | A printer *(optional)* | For printing play cards |
+| 📶 | An RFID reader and tags *(planned)* | Tap-to-pay isn't supported yet, so hold off buying one |
+| 🌐 | Internet access | Needed the first time you scan each product |
 
-## Features
+No scanner? You can type barcodes in, or use the camera in the browser version on supported devices such as Android phones.
 
-- Real product names and photos from free barcode databases, with no API keys needed
-- A colourful, picture-led screen designed for an 800×480 touchscreen, which also works on phones and tablets
-- Built-in icons for products without a photo
-- Spoken item names and prompts
-- Printable shop cards
-- Every product is cached, so items scanned before keep working offline
+## Get started
 
-## Options for parents
+| | [In your browser](#in-your-browser) | [Docker](#docker) or [Python](#python) |
+|---|---|---|
+| Setup | None | A few minutes |
+| Food, toiletries and books | ✅ | ✅ |
+| Toys and general products | Limited | ✅ More coverage |
+| Saved data | In that browser | On your computer, shared across devices |
+| Offline speech on a Raspberry Pi | ❌ | ✅ |
 
-Hold the shop name in the top-left corner to open **Shopkeeper**. There you can manage cards, edit or hide items, and change settings.
+### In your browser
 
-The defaults suit toddlers. **Little ones** and **Big kids** switch between two presets, and each option can be changed on its own.
+Open **[hairyduck.github.io/kids-cash-register](https://hairyduck.github.io/kids-cash-register/)** and start scanning. Settings, cards and items are saved in your browser's local storage.
 
-| Option | What it does |
+### Docker
+
+```bash
+git clone https://github.com/HairyDuck/kids-cash-register.git
+cd kids-cash-register
+docker compose up -d
+```
+
+Then open http://localhost:8080. Your data is kept in a Docker volume.
+
+### Python
+
+You need Python 3.9 or newer.
+
+```bash
+git clone https://github.com/HairyDuck/kids-cash-register.git
+cd kids-cash-register
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Open http://127.0.0.1:8080. On Windows, use `py -m venv .venv` and replace `.venv/bin/` with `.venv\Scripts\`.
+
+### Raspberry Pi
+
+<details>
+<summary>Show setup steps</summary>
+
+Follow the Python steps above, and install offline speech:
+
+```bash
+sudo apt install -y python3-venv espeak-ng
+```
+
+To start the till at boot, edit the user and paths in `deploy/kids-cash-register.service`, then run:
+
+```bash
+sudo cp deploy/kids-cash-register.service /etc/systemd/system/
+sudo systemctl enable --now kids-cash-register
+```
+
+Open it full screen:
+
+```bash
+chromium --kiosk --autoplay-policy=no-user-gesture-required --app=http://127.0.0.1:8080
+```
+
+</details>
+
+### Barcode scanner
+
+Use any USB scanner that types like a keyboard and sends Enter after each code. If yours leaves off the final check digit, the till adds it back.
+
+## Settings for grown-ups
+
+**Press and hold the shop name** in the top-left corner to open **Shopkeeper**.
+
+<img src="docs/images/settings.png" alt="Shopkeeper settings with Little ones and Big kids presets" width="640">
+
+<details>
+<summary>See all settings</summary>
+
+| Setting | What it does |
 |---|---|
 | Cards can run out of money | Declines a card when its balance is too low |
 | Cash must cover the total | Requires enough cash before the sale completes |
-| Whole-number prices | Rounds prices to whole pounds, dollars or euros and shows a few big coins |
+| Whole-number prices | Rounds prices and shows a few big coins |
 | Picture mode | Shows the basket and receipt as big pictures |
 | Talking till | Says item names, prompts and thank you |
 | Mystery items | Adds unknown barcodes to the basket as a surprise item |
@@ -42,58 +148,37 @@ The defaults suit toddlers. **Little ones** and **Big kids** switch between two 
 | Ignore quick repeat scans | Ignores the same barcode scanned again within 2.5 seconds |
 | Hold to remove items | Requires a press and hold to remove items or clear the basket |
 | Hide alcohol and tobacco | Blocks items that look unsuitable |
+| Shop name and currency | Name your shop and choose £, $ or € |
 
-You can also set your own shop name and choose £, $ or €.
+</details>
 
-The alcohol and tobacco filter is a best guess based on product names and categories. It will miss some items and may block harmless ones. You can show or hide any item under **Shopkeeper → Items**.
-
-## Quick start
-
-You need Python 3.9 or newer.
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python app.py
-```
-
-On Windows, use `py -m venv .venv` and replace `.venv/bin/` with `.venv\Scripts\`.
-
-Open http://127.0.0.1:8080 and scan a barcode, for example `5000157024671`. On a phone on the same Wi-Fi, use the address printed at startup and type barcodes into the box.
-
-## Raspberry Pi setup
-
-```bash
-sudo apt update
-sudo apt install -y python3-venv espeak-ng
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
-
-To start the till at boot, edit the user and paths in `deploy/pip-stop.service`, then:
-
-```bash
-sudo cp deploy/pip-stop.service /etc/systemd/system/
-sudo systemctl enable --now pip-stop
-```
-
-Open it full screen with:
-
-```bash
-chromium --kiosk --autoplay-policy=no-user-gesture-required --app=http://127.0.0.1:8080
-```
-
-`espeak-ng` provides speech when the browser has no voices of its own.
-
-### Barcode scanner
-
-Use any USB scanner that acts as a keyboard and sends Enter after each code. If your scanner leaves off the final check digit, the till works it out and adds it back.
+> [!NOTE]
+> The alcohol and tobacco filter is a best guess. It can miss items or block harmless ones, so check your items and hide or show them under **Shopkeeper → Items**.
 
 ### Shop cards
 
-Two starter cards, Sam and Alex, are included. Print them from **Shopkeeper → Cards**. Scanning a card while the basket has items pays straight away.
+Two starter cards are included, and you can add your own. Print them from **Shopkeeper → Cards**. Scanning a card while the basket has items pays straight away.
 
-## Configuration
+<img src="docs/images/cards.png" alt="Two printable shop cards with barcodes" width="560">
+
+### On a phone
+
+<img src="docs/images/mobile.png" alt="Kids Cash Register on a phone" width="280">
+
+## Help make it better
+
+**Ideas and improvements are very welcome!** If your family enjoys this, we'd love to hear what would make it better.
+
+- 💡 [Suggest an improvement](https://github.com/HairyDuck/kids-cash-register/issues/new?template=feature_request.yml)
+- 🐞 [Report a bug](https://github.com/HairyDuck/kids-cash-register/issues/new?template=bug_report.yml)
+- 🛠️ [Read the contributing guide](CONTRIBUTING.md) for setup steps and ideas to work on
+
+No coding needed to share an idea. A ⭐ also helps other parents find the project.
+
+## More details
+
+<details>
+<summary>Configuration</summary>
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -101,28 +186,38 @@ Two starter cards, Sam and Alex, are included. Print them from **Shopkeeper → 
 | `KIDS_TILL_PORT` | `8080` | Port to listen on |
 | `KIDS_TILL_DATA` | `./data` | Folder for the database and cached photos |
 
-## Security and privacy
+</details>
 
-Pip Stop has no login. Anyone who can reach it on your network can change its settings, so keep it on a trusted home network and never expose it to the internet.
+<details>
+<summary>Hosting your own website</summary>
 
-Cards, sales, settings and failed scans stay in the local `data` folder. The first time a barcode is scanned, that barcode is sent to the product databases below.
+```bash
+python3 -m deploy.build_static
+```
 
-## Product data
+Upload the `dist` folder to any static host. For GitHub Pages, set **Settings → Pages → Source** to **GitHub Actions**, then run the **Publish website** workflow.
+
+</details>
+
+<details>
+<summary>Security and privacy</summary>
+
+The self-hosted server has no login. Anyone on your network who can reach it can change its settings, so keep it on a trusted home network and never expose it to the internet. See [SECURITY.md](SECURITY.md).
+
+Cards, settings and items stay on your device. The first time a barcode is scanned, it is sent to the product databases below, and the browser version loads product photos from them.
+
+</details>
+
+<details>
+<summary>Product data</summary>
 
 - [Open Food Facts](https://world.openfoodfacts.org), Open Beauty Facts, Open Products Facts and Open Pet Food Facts. Data is available under the Open Database License and images under CC BY-SA.
 - [Open Library](https://openlibrary.org) for books.
-- [UPCitemdb](https://www.upcitemdb.com) for general retail. Its free tier has daily and per-minute limits.
+- [UPCitemdb](https://www.upcitemdb.com) for general retail, in the self-hosted version only. Its free tier has usage limits.
 
-Barcodes that cannot be found are listed under **Shopkeeper → Items** and at `/api/failed-scans`. All prices are made up.
+Barcodes that can't be found are listed under **Shopkeeper → Items**. All prices are made up.
 
-## Development
-
-```bash
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/pytest
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+</details>
 
 ## Licence
 

@@ -123,13 +123,13 @@ def test_card_checkout_takes_play_money(client):
     assert data["sale"]["card"]["balance_pence"] == card["balance_pence"] - 240
 
 
-def test_pages_use_the_pip_stop_name(client):
+def test_pages_use_the_kids_cash_register_name(client):
     http, _store = client
     home = http.get("/").get_data(as_text=True)
     cards = http.get("/print/cards").get_data(as_text=True)
-    assert "Pip Stop" in home
+    assert "Kids Cash Register" in home
     assert "Corner Shop" not in home
-    assert "Pip Stop" in cards
+    assert "Kids Cash Register" in cards
     assert "Corner Shop" not in cards
 
 

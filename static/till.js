@@ -27,7 +27,7 @@
     ["block_unsuitable", "shield", "Hide alcohol and tobacco", "Best guess only, so check items yourself"]
   ];
 
-  var settings = Object.assign({ shop_name: "Pip Stop", currency: "£", block_unsuitable: true }, LITTLE_ONES);
+  var settings = Object.assign({ shop_name: "Kids Cash Register", currency: "£", block_unsuitable: true }, LITTLE_ONES);
   var serverSpeech = false;
   var basket = [];
   var mode = "shop";
@@ -36,7 +36,10 @@
   var scanTimer = null;
   var holdTimer = null;
   var receiptTimer = null;
-  var autoFullscreen = true;
+  var hosted = Boolean(window.TillLocalApi);
+  var autoFullscreen = !hosted;
+  var cameraStream = null;
+  var cameraTimer = null;
   var paying = false;
   var lastScan = { code: "", at: 0 };
   var shopTab = "cards";
@@ -317,8 +320,15 @@
 
   /* Overlays */
 
+  function stopCamera() {
+    clearTimeout(cameraTimer);
+    if (cameraStream) cameraStream.getTracks().forEach(function (track) { track.stop(); });
+    cameraStream = null;
+  }
+
   function closeOverlay() {
     clearTimeout(receiptTimer);
+    stopCamera();
     mode = "shop";
     document.body.classList.remove("overlay-open");
     els.overlay.classList.add("hidden");
@@ -344,6 +354,7 @@
   }
 
   function api(path, options) {
+    if (hosted) return window.TillLocalApi.request(path, options);
     return fetch(path, options).then(function (response) {
       return response.json().then(function (data) {
         data.httpOk = response.ok;
@@ -596,7 +607,7 @@
     }
   }
 
-  function inAdmin() { return ["shopkeeper", "new-card", "add-item", "edit-item", "edit-name", "edit-price"].indexOf(mode) >= 0; }
+  function inAdmin() { return ["shopkeeper", "new-card", "add-item", "edit-item", "edit-name", "edit-price", "welcome"].indexOf(mode) >= 0; }
 
   function maybeAutoFullscreen() {
     if (!autoFullscreen || inAdmin() || fullscreenElement()) return;
@@ -636,7 +647,7 @@
       btn.onclick = function () { openShopkeeper(btn.getAttribute("data-tab")); };
     });
     byId("shop-done").onclick = function () { refreshBasket(); closeOverlay(); };
-    if (byId("print-cards")) byId("print-cards").onclick = function () { window.open("/print/cards", "_blank"); };
+    if (byId("print-cards")) byId("print-cards").onclick = function () { window.open(hosted ? window.TillLocalApi.printUrl : "/print/cards", "_blank"); };
     if (byId("new-card")) byId("new-card").onclick = startNewCard;
     if (byId("tab-add")) byId("tab-add").onclick = startAddItem;
     var toggleFs = byId("toggle-fullscreen");
@@ -836,7 +847,7 @@
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
-        var scale = Math.min(1, 600 / Math.max(img.width, img.height));
+        var scale = Math.min(1, (hosted ? 320 : 600) / Math.max(img.width, img.height));
         var canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(img.width * scale));
         canvas.height = Math.max(1, Math.round(img.height * scale));
@@ -904,7 +915,7 @@
 
   function applySettings(next) {
     settings = next;
-    document.title = settings.shop_name;
+    if (!hosted) document.title = settings.shop_name;
     byId("brand-name").textContent = settings.shop_name;
     els.shopkeeper.setAttribute("aria-label", settings.shop_name + ". Hold for shopkeeper");
     document.body.classList.toggle("kids", Boolean(settings.picture_mode));
@@ -1016,6 +1027,7 @@
   }
 
   function handleScan(code, typed) {
+    if (mode === "welcome") closeOverlay();
     if (mode === "receipt" && settings.auto_close_receipt) finishSale();
     if (["shop", "pay", "card", "add-item"].indexOf(mode) < 0) return;
     var forShop = mode !== "add-item";
@@ -1082,6 +1094,63 @@
     });
   }
 
+  /* Extras for visitors to the hosted version */
+
+  function openCamera() {
+    mode = "camera";
+    openSheet(
+      "<h2 id='overlay-title'>Scan with the camera</h2>" +
+      "<video class='camera-view' id='camera-view' playsinline muted></video>" + ERROR_LINE +
+      "<div class='row-actions'>" + button("camera-close", "close", "Close") + "</div>"
+    );
+    byId("camera-close").onclick = closeOverlay;
+    var detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+      cameraStream = stream;
+      if (mode !== "camera") { stopCamera(); return; }
+      var video = byId("camera-view");
+      video.srcObject = stream;
+      video.play().catch(function () {});
+      (function look() {
+        if (mode !== "camera") return;
+        detector.detect(video).then(function (codes) {
+          if (mode !== "camera") return;
+          if (codes.length) { closeOverlay(); handleScan(codes[0].rawValue, true); }
+          else cameraTimer = setTimeout(look, 250);
+        }).catch(function () { cameraTimer = setTimeout(look, 500); });
+      })();
+    }).catch(function () { showError("Could not open the camera. Check the browser's camera permission."); });
+  }
+
+  function setUpHosted() {
+    document.body.classList.add("hosted");
+    if (window.BarcodeDetector && navigator.mediaDevices) {
+      window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+        if (formats.indexOf("ean_13") < 0) return;
+        var btn = byId("camera-scan");
+        btn.innerHTML = glyph("camera");
+        btn.classList.remove("hidden");
+        btn.onclick = openCamera;
+      }).catch(function () { /* Camera scanning stays hidden. */ });
+    }
+    var seen = false;
+    try {
+      seen = localStorage.getItem("kids-cash-register:welcomed") === "1";
+      localStorage.setItem("kids-cash-register:welcomed", "1");
+    } catch (err) { /* Show the welcome each visit when storage is blocked. */ }
+    if (seen) return;
+    mode = "welcome";
+    openSheet(
+      "<div class='centre'>" + icon("basket", "hero-icon bounce") +
+      "<h2 id='overlay-title'>Welcome to Kids Cash Register</h2>" +
+      "<p class='big-note'>Scan a real barcode with a USB scanner, or type the numbers in.</p>" +
+      "<p class='muted'>Grown-ups: press and hold the shop name at the top to change settings. Everything stays in this browser.</p></div>" +
+      "<div class='row-actions'>" + button("welcome-try", "plus", "Try a sample") + button("welcome-go", "check", "Let's play", "pay-btn go") + "</div>"
+    );
+    byId("welcome-go").onclick = closeOverlay;
+    byId("welcome-try").onclick = function () { closeOverlay(); handleScan("3017620422003", true); };
+  }
+
   function noteKey(event) {
     if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
     if (event.key === "Enter" || event.key === "Tab") {
@@ -1129,6 +1198,7 @@
   api("/api/settings").then(function (data) {
     serverSpeech = Boolean(data.server_speech);
     applySettings(data.settings);
+    if (hosted) setUpHosted();
   }).catch(function () { setStatus("Could not load settings"); });
   maybeAutoFullscreen();
 })();

@@ -1,4 +1,4 @@
-"""Pip Stop server for the Raspberry Pi touchscreen."""
+"""Kids Cash Register server."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typing import Callable, Optional
 from urllib.parse import urlparse
 
 from flask import Flask, Response, jsonify, request, send_from_directory
+from waitress import serve
 
 from till.barcode import ean13_svg, is_card_barcode, normalise_barcode, play_price_pence, scan_candidates
 from till.lookup import MAX_IMAGE_BYTES, LookupError, download_image, lookup_product, safe_image_url, save_image
@@ -479,10 +480,10 @@ def lan_addresses() -> list[str]:
 def main() -> None:
     host = os.environ.get("KIDS_TILL_HOST", "0.0.0.0")
     port = int(os.environ.get("KIDS_TILL_PORT", "8080"))
-    print(f"Pip Stop on this computer: http://127.0.0.1:{port}")
+    print(f"Kids Cash Register on this computer: http://127.0.0.1:{port}")
     for address in lan_addresses():
-        print(f"Pip Stop on your phone: http://{address}:{port}")
-    app.run(host=host, port=port, debug=False)
+        print(f"Kids Cash Register on your phone: http://{address}:{port}")
+    serve(app, host=host, port=port, threads=8)
 
 
 if __name__ == "__main__":

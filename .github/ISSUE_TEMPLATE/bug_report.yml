@@ -1,0 +1,28 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: How are you running it?
+      options: [Hosted website, Docker, Raspberry Pi, Python on another computer, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser and scanner
+      placeholder: Raspberry Pi 5, Chromium, USB scanner
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Please leave out children's names and other personal details.

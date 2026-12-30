@@ -8,7 +8,7 @@ CURRENCIES = ("£", "$", "€")
 
 # Defaults suit toddlers and young children.
 DEFAULTS: dict[str, Any] = {
-    "shop_name": "Pip Stop",
+    "shop_name": "Kids Cash Register",
     "currency": "£",
     "card_limit": False,
     "exact_cash": False,

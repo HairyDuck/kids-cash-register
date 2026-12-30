@@ -40,7 +40,7 @@ _UNSUITABLE_TAGS = {
 _ALCOHOL_FREE = re.compile(r"\b(?:(?:non|no|zero)[- ]?alcohol(?:ic)?|alcohol[- ]?free|de-?alcoholi[sz]ed)\b")
 _SAFE_PHRASES = re.compile(
     r"\b(?:(?:fruit|prawn|seafood) cocktails?|"
-    r"(?:ginger|root|dandelion|birch) (?:beer|ale)|wine gums?|ice creams?|wine vinegar|rum baba|"
+    r"(?:ginger|root|dandelion|birch) (?:beer|ale)|wine gums?|wine vinegar|rum baba|"
     r"beer[- ]battered|shandy|cider vinegar)\b"
 )
 _UNSUITABLE_WORDS = re.compile(

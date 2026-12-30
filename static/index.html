@@ -7,14 +7,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f7c78">
-  <title>Pip Stop</title>
+  <title>Kids Cash Register – free pretend play till with barcode scanner</title>
+  <meta name="description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on a Raspberry Pi.">
+  <meta property="og:title" content="Kids Cash Register">
+  <meta property="og:description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on a Raspberry Pi.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/till.css">
 </head>
 <body class="kids">
   <div id="app">
     <header class="top">
-      <button class="brand" id="shopkeeper-open" type="button" aria-label="Hold for shopkeeper"><span id="brand-icon"></span><span id="brand-name">Pip Stop</span></button>
+      <button class="brand" id="shopkeeper-open" type="button" aria-label="Hold for shopkeeper"><span id="brand-icon"></span><span id="brand-name">Kids Cash Register</span></button>
       <p class="hint" id="status-line" role="status">Scan an item</p>
     </header>
 
@@ -33,6 +37,7 @@
               <label class="sr-only" for="barcode-entry">Barcode</label>
               <input id="barcode-entry" name="barcode" inputmode="numeric" autocomplete="off" placeholder="Type a barcode">
               <button class="pay-btn manual-add-btn" type="submit">Add</button>
+              <button class="ghost-btn hidden" id="camera-scan" type="button" aria-label="Scan with camera"></button>
             </form>
           </div>
         </div>
@@ -58,6 +63,7 @@
       <div class="sheet" id="overlay-sheet"></div>
     </section>
   </div>
+  <noscript><p class="noscript">Kids Cash Register needs JavaScript turned on to play.</p></noscript>
   <script src="/static/icons.js"></script>
   <script src="/static/till.js"></script>
 </body>

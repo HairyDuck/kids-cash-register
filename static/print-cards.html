@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Print Pip Stop cards</title>
+  <title>Print Kids Cash Register cards</title>
   <style>
     * { box-sizing: border-box; }
     :root { font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #1d2433; }
@@ -61,16 +61,16 @@
 </head>
 <body>
   <div class="no-print">
-    <h1 id="heading">Pip Stop cards</h1>
+    <h1 id="heading">Kids Cash Register cards</h1>
     <p>Print on card, cut out, and scan the barcode at the till. A shop barcode scanner can read these.</p>
     <p><button type="button" onclick="window.print()">Print</button></p>
   </div>
   <div class="sheet" id="sheet">Loading cards…</div>
   <script>
-    fetch("/api/cards").then(function (response) { return response.json(); }).then(function (data) {
+    (window.TillLocalApi ? window.TillLocalApi.request("/api/cards") : fetch("/api/cards").then(function (response) { return response.json(); })).then(function (data) {
       var sheet = document.getElementById("sheet");
       sheet.textContent = "";
-      var shop = data.shop_name || "Pip Stop";
+      var shop = data.shop_name || "Kids Cash Register";
       document.title = "Print " + shop + " cards";
       document.getElementById("heading").textContent = shop + " cards";
       (data.cards || []).forEach(function (card) {

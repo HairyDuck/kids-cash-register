@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 from till.catalogue import guess_icon, is_unsuitable
 
-USER_AGENT = "PipStop/1.0 (home role-play till)"
+USER_AGENT = "KidsCashRegister/1.0 (home role-play till)"
 TIMEOUT_SECONDS = 5
 FIELDS = (
     "product_name,product_name_en,generic_name,generic_name_en,"

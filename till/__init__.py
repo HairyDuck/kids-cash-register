@@ -1,1 +1,1 @@
-"""Pip Stop kids role-play till."""
+"""Kids Cash Register kids role-play till."""

@@ -107,15 +107,17 @@ def card_barcode_for(serial: int) -> str:
     return body + ean13_check_digit(body)
 
 
+PRICE_STEPS = (
+    45, 50, 60, 75, 85, 99, 110, 120, 135, 150,
+    175, 199, 220, 250, 275, 299, 325, 350, 399, 450,
+)
+
+
 def play_price_pence(barcode: str) -> int:
     """Stable pretend price so the same product always costs the same."""
     digits = normalise_barcode(barcode) or "0"
     total = sum(ord(ch) * (index + 3) for index, ch in enumerate(digits))
-    steps = (
-        45, 50, 60, 75, 85, 99, 110, 120, 135, 150,
-        175, 199, 220, 250, 275, 299, 325, 350, 399, 450,
-    )
-    return steps[total % len(steps)]
+    return PRICE_STEPS[total % len(PRICE_STEPS)]
 
 
 def ean13_modules(code: str) -> str:

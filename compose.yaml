@@ -1,0 +1,12 @@
+services:
+  kids-cash-register:
+    build: .
+    image: kids-cash-register
+    ports:
+      - "8080:8080"
+    volumes:
+      - till-data:/data
+    restart: unless-stopped
+
+volumes:
+  till-data:
