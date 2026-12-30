@@ -1,0 +1,27 @@
+name: Share a hardware or 3D print design
+description: Share a case, stand, card reader or other part for the till
+labels: [hardware]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Design name
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: What is it and what hardware does it fit?
+      placeholder: A till case for a Raspberry Pi 5 and a 7 inch touchscreen
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the files
+      placeholder: https://www.printables.com/model/...
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: Drag images here. Please keep children's faces and names out of shot.

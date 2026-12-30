@@ -8,11 +8,13 @@ Thanks for wanting to help. Whether you're a parent with an idea or a developer 
 - **Report a bug.** Include your device, browser and scanner if you can.
 - **Improve the docs.** Clearer setup steps and translations are very useful.
 - **Improve product data.** Adding missing products to [Open Food Facts](https://world.openfoodfacts.org) helps everyone.
+- **Design hardware.** Share 3D-printable cases, stands and other parts in the [hardware hub](hardware/README.md).
 - **Write code.** Look for issues labelled `good first issue`, or pick an idea below.
 
 ## Ideas we'd love help with
 
 - RFID or NFC tap-to-pay cards
+- 3D-printable cases, stands and cash drawers (see [hardware](hardware/README.md))
 - Receipt printer support
 - Translations and more currencies
 - More free product databases
@@ -48,6 +50,7 @@ To try the browser-only version:
 | `static/` | The shared interface, in plain HTML, CSS and JavaScript |
 | `web/local-api.js` | Browser-only backend for the hosted version |
 | `deploy/` | Static site build script and Raspberry Pi service |
+| `hardware/` | Community hardware and 3D print designs |
 | `tests/` | pytest suite, which runs offline |
 
 ## Guidelines

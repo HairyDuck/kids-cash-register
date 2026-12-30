@@ -14,7 +14,7 @@
 
 ### [▶ Play now in your browser](https://hairyduck.github.io/kids-cash-register/)
 
-[Features](#features) · [What you need](#what-you-need) · [Get started](#get-started) · [Settings](#settings-for-grown-ups) · [Contribute](#help-make-it-better)
+[Features](#features) · [The story](#the-story) · [What you need](#what-you-need) · [Get started](#get-started) · [Settings](#settings-for-grown-ups) · [3D printing](#3d-printed-parts) · [Contribute](#help-make-it-better)
 
 <img src="docs/images/basket.png" alt="The main screen showing a scanned apple and a basket of groceries" width="800">
 
@@ -43,6 +43,14 @@ Turn an old touchscreen and a cheap barcode scanner into a toy till. Children sc
     <td><img src="docs/images/edit-item.png" alt="Editing an item and choosing an icon"><br><sub>Edit items and pick icons</sub></td>
   </tr>
 </table>
+
+## The story
+
+My toddler got a wooden toy till for Christmas. Its barcode reader only beeped, and she absolutely loved it. I was off over the holidays and, as a software engineer, figured we could do better, especially with a bit of vibe coding.
+
+So I bought a £9 Symbol barcode scanner on eBay, rescued a Raspberry Pi 5 from an old cyberdeck project and dug out a touchscreen. Kids Cash Register is the result. Next up: RFID tap-to-pay cards and a 3D-printed case.
+
+[Read the full story →](docs/STORY.md)
 
 ## What you need
 
@@ -165,15 +173,22 @@ Two starter cards are included, and you can add your own. Print them from **Shop
 
 <img src="docs/images/mobile.png" alt="Kids Cash Register on a phone" width="280">
 
+## 3D-printed parts
+
+Want to build a complete till? The [hardware hub](hardware/README.md) is where the community can share 3D-printable cases, scanner stands, cash drawers and card readers.
+
+I'm much better at code than 3D modelling, so **if you enjoy CAD, please get involved.** Add your files to the repo or link to your design on Printables, MakerWorld or Thingiverse.
+
 ## Help make it better
 
 **Ideas and improvements are very welcome!** If your family enjoys this, we'd love to hear what would make it better.
 
 - 💡 [Suggest an improvement](https://github.com/HairyDuck/kids-cash-register/issues/new?template=feature_request.yml)
 - 🐞 [Report a bug](https://github.com/HairyDuck/kids-cash-register/issues/new?template=bug_report.yml)
+- 🧩 [Share a 3D print or hardware design](https://github.com/HairyDuck/kids-cash-register/issues/new?template=hardware_design.yml)
 - 🛠️ [Read the contributing guide](CONTRIBUTING.md) for setup steps and ideas to work on
 
-No coding needed to share an idea. A ⭐ also helps other parents find the project.
+You don't need to code to help. A ⭐ also helps other parents find the project.
 
 ## More details
 
