@@ -1,0 +1,16 @@
+[Unit]
+Description=Pip Stop kids till
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Change "pi" and the paths to match your user and install folder.
+User=pi
+WorkingDirectory=/home/pi/pip-stop
+ExecStart=/home/pi/pip-stop/.venv/bin/python app.py
+Environment=KIDS_TILL_HOST=127.0.0.1
+Environment=KIDS_TILL_PORT=8080
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

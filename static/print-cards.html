@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print Pip Stop cards</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #1d2433; }
+    body { margin: 16px; background: #f4efe6; }
+    h1 { font-size: 22px; }
+    p { max-width: 40rem; }
+    .no-print button {
+      border: 0;
+      border-radius: 10px;
+      background: #0f7c78;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+    .sheet { display: flex; flex-wrap: wrap; gap: 12px; }
+    .card {
+      width: 85.6mm;
+      height: 53.98mm;
+      border-radius: 3.2mm;
+      padding: 3.5mm 4mm 2.5mm;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      break-inside: avoid;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .card.coral { background: #e15b4c; }
+    .card.teal { background: #0f7c78; }
+    .card.gold { background: #e0a100; color: #1d2433; }
+    .card.purple { background: #6b4ea0; }
+    .bank { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .name { font-size: 18px; font-weight: 700; }
+    .balance { font-size: 12px; }
+    .barcode {
+      background: white;
+      border-radius: 2mm;
+      padding: 1.5mm 2mm 1mm;
+      color: #1d2433;
+    }
+    .barcode svg { width: 100%; height: auto; display: block; }
+    @media screen and (max-width: 400px) {
+      body { margin: 12px; }
+      .card { width: 100%; max-width: 85.6mm; height: auto; gap: 8px; }
+    }
+    @media print {
+      body { background: white; margin: 8mm; }
+      .no-print { display: none; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <h1 id="heading">Pip Stop cards</h1>
+    <p>Print on card, cut out, and scan the barcode at the till. A shop barcode scanner can read these.</p>
+    <p><button type="button" onclick="window.print()">Print</button></p>
+  </div>
+  <div class="sheet" id="sheet">Loading cards…</div>
+  <script>
+    fetch("/api/cards").then(function (response) { return response.json(); }).then(function (data) {
+      var sheet = document.getElementById("sheet");
+      sheet.textContent = "";
+      var shop = data.shop_name || "Pip Stop";
+      document.title = "Print " + shop + " cards";
+      document.getElementById("heading").textContent = shop + " cards";
+      (data.cards || []).forEach(function (card) {
+        var article = document.createElement("article");
+        article.className = "card " + card.colour;
+        var bank = document.createElement("div");
+        bank.className = "bank";
+        bank.textContent = shop + " card";
+        article.appendChild(bank);
+        var name = document.createElement("div");
+        name.className = "name";
+        name.textContent = card.name;
+        var balance = document.createElement("div");
+        balance.className = "balance";
+        balance.textContent = data.card_limit ? "Play money " + (data.currency || "£") + (card.balance_pence / 100).toFixed(2) : "Play money card";
+        var barcode = document.createElement("div");
+        barcode.className = "barcode";
+        barcode.innerHTML = card.svg;
+        article.appendChild(name);
+        article.appendChild(balance);
+        article.appendChild(barcode);
+        sheet.appendChild(article);
+      });
+    }).catch(function () {
+      document.getElementById("sheet").textContent = "Could not load the cards.";
+    });
+  </script>
+</body>
+</html>

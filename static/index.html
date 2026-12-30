@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f7c78">
+  <title>Pip Stop</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/till.css">
+</head>
+<body class="kids">
+  <div id="app">
+    <header class="top">
+      <button class="brand" id="shopkeeper-open" type="button" aria-label="Hold for shopkeeper"><span id="brand-icon"></span><span id="brand-name">Pip Stop</span></button>
+      <p class="hint" id="status-line" role="status">Scan an item</p>
+    </header>
+
+    <main class="stage" id="stage-shop">
+      <section class="scan-pane" aria-live="polite">
+        <div class="product-card" id="product-card">
+          <div class="product-photo empty" id="product-photo">
+            <img id="product-image" alt="">
+            <span class="photo-icon" id="product-icon"></span>
+          </div>
+          <div class="product-copy">
+            <p class="eyebrow" id="product-brand">Ready</p>
+            <h1 id="product-name">Scan the barcode</h1>
+            <p class="price" id="product-price"></p>
+            <form class="manual-scan" id="manual-scan">
+              <label class="sr-only" for="barcode-entry">Barcode</label>
+              <input id="barcode-entry" name="barcode" inputmode="numeric" autocomplete="off" placeholder="Type a barcode">
+              <button class="pay-btn manual-add-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="basket-pane" aria-labelledby="basket-title">
+        <div class="basket-head">
+          <h2 id="basket-title"><span id="basket-icon"></span>Basket <span class="count" id="basket-count">0</span></h2>
+          <button class="text-btn hold-btn" id="clear-basket" type="button"></button>
+        </div>
+        <ul class="basket-list" id="basket-list"></ul>
+        <div class="basket-foot">
+          <div>
+            <p class="eyebrow">Total</p>
+            <p class="total" id="basket-total">£0.00</p>
+          </div>
+          <button class="pay-btn" id="pay-btn" type="button" disabled></button>
+        </div>
+      </section>
+    </main>
+
+    <section class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <div class="sheet" id="overlay-sheet"></div>
+    </section>
+  </div>
+  <script src="/static/icons.js"></script>
+  <script src="/static/till.js"></script>
+</body>
+</html>

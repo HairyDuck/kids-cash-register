@@ -1,0 +1,11 @@
+.venv/
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.DS_Store
+
+# Local extras that are not part of the app
+till3d/
+screenshots/
