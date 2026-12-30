@@ -9,7 +9,7 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0f7c78)](LICENSE)
 [![Tests](https://github.com/HairyDuck/kids-cash-register/actions/workflows/tests.yml/badge.svg)](https://github.com/HairyDuck/kids-cash-register/actions/workflows/tests.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-d9483b)](CONTRIBUTING.md)
-[![Works on Raspberry Pi](https://img.shields.io/badge/works%20on-Raspberry%20Pi-6b4ea0?logo=raspberrypi&logoColor=white)](#raspberry-pi)
+[![Built for Raspberry Pi](https://img.shields.io/badge/built%20for-Raspberry%20Pi-6b4ea0?logo=raspberrypi&logoColor=white)](#raspberry-pi)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white)](#docker)
 
 ### [▶ Play now in your browser](https://hairyduck.github.io/kids-cash-register/)
@@ -25,6 +25,7 @@ Turn an old touchscreen and a cheap barcode scanner into a toy till. Children sc
 ## Features
 
 - 🛒 **Real products.** Names and photos come from free barcode databases, with no API keys.
+- 🍌 **Quick buttons.** Tap pictures to add loose fruit, veg and bakery items with no barcode.
 - 🔊 **Talking till.** Item names, prompts and a cheerful "Thank you!"
 - 🧸 **Made for little hands.** Big buttons, pictures instead of lots of words, and no dead ends.
 - 💳 **Cash or card.** Count out coins or scan a printed shop card.
@@ -48,7 +49,7 @@ Turn an old touchscreen and a cheap barcode scanner into a toy till. Children sc
 
 My toddler got a wooden toy till for Christmas. Its barcode reader only beeped, and she absolutely loved it. I was off over the holidays and, as a software engineer, figured we could do better, especially with a bit of vibe coding.
 
-So I bought a £9 Symbol barcode scanner on eBay, rescued a Raspberry Pi 5 from an old cyberdeck project and dug out a touchscreen. Kids Cash Register is the result. Next up: RFID tap-to-pay cards and a 3D-printed case.
+So I bought a £9 Symbol barcode scanner on eBay and started building Kids Cash Register on my touchscreen laptop. Next up: moving it to a Raspberry Pi 5 and touchscreen, then RFID tap-to-pay cards and a 3D-printed case.
 
 [Read the full story →](docs/STORY.md)
 
@@ -65,7 +66,7 @@ You don't need much, and second-hand kit is fine.
 | 📶 | An RFID reader and tags *(planned)* | Tap-to-pay isn't supported yet, so hold off buying one |
 | 🌐 | Internet access | Needed the first time you scan each product |
 
-No scanner? You can type barcodes in, or use the camera in the browser version on supported devices such as Android phones.
+No scanner? You can tap **Pick items**, type barcodes in, or use the camera in the browser version on supported devices such as Android phones.
 
 ## Get started
 
@@ -75,13 +76,29 @@ No scanner? You can type barcodes in, or use the camera in the browser version o
 | Food, toiletries and books | ✅ | ✅ |
 | Toys and general products | Limited | ✅ More coverage |
 | Saved data | In that browser | On your computer, shared across devices |
-| Offline speech on a Raspberry Pi | ❌ | ✅ |
+| Offline speech on Linux | ❌ | ✅ |
 
 ### In your browser
 
-Open **[hairyduck.github.io/kids-cash-register](https://hairyduck.github.io/kids-cash-register/)** and start scanning. Settings, cards and items are saved in your browser's local storage.
+Open **[hairyduck.github.io/kids-cash-register](https://hairyduck.github.io/kids-cash-register/)** and start scanning. Settings, cards and items are saved in your browser's local storage, so [keep a backup](#backups).
 
 ### Docker
+
+```bash
+docker run -d --name kids-cash-register --restart unless-stopped -p 8080:8080 -v till-data:/data ghcr.io/hairyduck/kids-cash-register:latest
+```
+
+Then open http://localhost:8080. Your data is kept in the `till-data` volume. The image is built for Intel and AMD PCs, and for 64-bit ARM computers such as Apple silicon Macs and newer Raspberry Pis.
+
+To update, remove the container and run the command again. Your data stays in the volume.
+
+```bash
+docker rm -f kids-cash-register
+docker pull ghcr.io/hairyduck/kids-cash-register:latest
+```
+
+<details>
+<summary>Use Docker Compose or build it yourself</summary>
 
 ```bash
 git clone https://github.com/HairyDuck/kids-cash-register.git
@@ -89,7 +106,9 @@ cd kids-cash-register
 docker compose up -d
 ```
 
-Then open http://localhost:8080. Your data is kept in a Docker volume.
+Add `--build` to build the image from your own copy of the code.
+
+</details>
 
 ### Python
 
@@ -109,6 +128,9 @@ Open http://127.0.0.1:8080. On Windows, use `py -m venv .venv` and replace `.ven
 
 <details>
 <summary>Show setup steps</summary>
+
+> [!NOTE]
+> These steps haven't been tried on a real Raspberry Pi yet. If you get it running, please [let us know](https://github.com/HairyDuck/kids-cash-register/issues) how it went.
 
 Follow the Python steps above, and install offline speech:
 
@@ -151,6 +173,7 @@ Use any USB scanner that types like a keyboard and sends Enter after each code. 
 | Whole-number prices | Rounds prices and shows a few big coins |
 | Picture mode | Shows the basket and receipt as big pictures |
 | Talking till | Says item names, prompts and thank you |
+| Quick buttons | Shows the **Pick items** button for items without barcodes |
 | Mystery items | Adds unknown barcodes to the basket as a surprise item |
 | Close thank-you screen by itself | Returns to the shop after a few seconds, or on the next scan |
 | Ignore quick repeat scans | Ignores the same barcode scanned again within 2.5 seconds |
@@ -162,6 +185,14 @@ Use any USB scanner that types like a keyboard and sends Enter after each code. 
 
 > [!NOTE]
 > The alcohol and tobacco filter is a best guess. It can miss items or block harmless ones, so check your items and hide or show them under **Shopkeeper → Items**.
+
+### Quick buttons
+
+**Pick items** opens a grid of fruit, veg and bakery items. To add your own, go to **Shopkeeper → Items → Add item** and choose **No barcode? Add a quick button**. You can also open any item and tap **Quick button** to add or remove it.
+
+### Backups
+
+At the bottom of **Shopkeeper → Settings**, **Save backup** downloads your settings, cards, items and uploaded photos as one file. **Restore** loads it again and replaces what is there. The same file works in the browser and self-hosted versions, so you can use it to move between them.
 
 ### Shop cards
 
@@ -219,7 +250,7 @@ Upload the `dist` folder to any static host. For GitHub Pages, set **Settings �
 
 The self-hosted server has no login. Anyone on your network who can reach it can change its settings, so keep it on a trusted home network and never expose it to the internet. See [SECURITY.md](SECURITY.md).
 
-Cards, settings and items stay on your device. The first time a barcode is scanned, it is sent to the product databases below, and the browser version loads product photos from them.
+Cards, settings and items stay on your device. Backup files contain the names on your cards and any photos you uploaded, so share them carefully. The first time a barcode is scanned, it is sent to the product databases below, and the browser version loads product photos from them.
 
 </details>
 

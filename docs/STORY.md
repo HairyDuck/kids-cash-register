@@ -4,11 +4,11 @@ My toddler got a wooden toy till for Christmas. Its barcode reader did exactly o
 
 I was off over Christmas, and a thought crept in. I studied computer science. I'm a software engineer. Surely we could do better than a beep. And with AI-assisted "vibe coding", a side project like this felt very doable in the time I had off.
 
-## A £9 scanner and a borrowed Pi
+## A £9 scanner and a touchscreen laptop
 
 I went on eBay and bought a second-hand Symbol barcode scanner for £9. It arrived two days later.
 
-For the computer, I pulled apart an old cyberdeck project to rescue its Raspberry Pi 5, then dug around for a touchscreen. I did my testing on my touchscreen laptop.
+For now, I'm building and testing it on my touchscreen laptop. The plan is to move it onto a Raspberry Pi 5 from an old cyberdeck project, with its own touchscreen.
 
 ## From beep to a proper shop
 
@@ -18,10 +18,11 @@ It's designed for small children first. By default, payments always go through, 
 
 ## What's next
 
-I'd love to turn this into a full till for her. Two ideas are top of the list:
+I'd love to turn this into a full till for her. These ideas are top of the list:
 
+- **A Raspberry Pi and touchscreen**, so the till has a home of its own.
 - **RFID credit cards.** The cards use printed barcodes for now, but tapping to pay like grown-ups do would be much better.
-- **A 3D-printed case** to turn the loose parts into a proper till.
+- **A 3D-printed case** to hold it all together as a proper till.
 
 I'm not much of a 3D modeller, so I've made a [space for the community](../hardware/README.md) to share printable cases, stands and other parts. Hopefully a whole ecosystem grows around it.
 

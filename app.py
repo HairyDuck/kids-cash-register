@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import os
 import socket
 import sqlite3
@@ -10,10 +11,11 @@ from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import urlparse
 
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_from_directory
 from waitress import serve
 
-from till.barcode import ean13_svg, is_card_barcode, normalise_barcode, play_price_pence, scan_candidates
+from till.backup import FORMAT, MAX_BACKUP_BYTES, VERSION, BackupError, parse_backup
+from till.barcode import ean13_svg, is_card_barcode, is_quick_barcode, normalise_barcode, play_price_pence, scan_candidates
 from till.lookup import MAX_IMAGE_BYTES, LookupError, download_image, lookup_product, safe_image_url, save_image
 from till.settings import sale_price
 from till.speech import clean_speech, speech_engine, synthesise
@@ -24,7 +26,8 @@ DATA = Path(os.environ.get("KIDS_TILL_DATA", ROOT / "data"))
 IMAGE_DIR = DATA / "images"
 
 app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="/static")
-app.config["MAX_CONTENT_LENGTH"] = MAX_IMAGE_BYTES + 100_000
+MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 100_000
+app.config["MAX_CONTENT_LENGTH"] = MAX_BACKUP_BYTES
 store = Store(DATA / "till.db")
 
 
@@ -39,10 +42,12 @@ def json_body() -> dict:
 
 @app.before_request
 def block_cross_site_writes():
-    """Stop other websites open on the home network from changing the till."""
+    """Stop other websites open on the home network from changing the till, and cap request sizes."""
     origin = request.headers.get("Origin")
     if request.method not in ("GET", "HEAD", "OPTIONS") and origin and urlparse(origin).netloc != request.host:
         return money_error("Request blocked", 403)
+    if request.path != "/api/backup" and (request.content_length or 0) > MAX_REQUEST_BYTES:
+        abort(413)
     return None
 
 
@@ -55,6 +60,8 @@ def security_headers(response):
 
 @app.errorhandler(413)
 def too_large(_error):
+    if request.path == "/api/backup":
+        return money_error("That backup is too big. The limit is 50 MB.", 413)
     return money_error("That picture is too big. Use one under 3 MB.", 413)
 
 
@@ -92,6 +99,7 @@ def public_product(product: dict, settings: Optional[dict] = None) -> dict:
         "visibility": product.get("visibility") or "auto",
         "unsuitable": bool(product.get("unsuitable")),
         "blocked": is_blocked(product, settings),
+        "quick": bool(product.get("quick")),
     }
 
 
@@ -250,6 +258,9 @@ def scan():
     if product:
         return product_response(product, settings, for_shop)
 
+    if is_quick_barcode(barcode):
+        return missing_response("unknown", barcode, settings, for_shop)
+
     errors: list[str] = []
     try:
         for candidate in candidates:
@@ -302,6 +313,91 @@ def add_product():
     return jsonify({"ok": True, "product": public_product(product)})
 
 
+@app.get("/api/quick-items")
+def quick_items():
+    settings = store.get_settings()
+    items = [p for p in store.list_products() if p["quick"] and not is_blocked(p, settings)]
+    return jsonify({"ok": True, "products": [public_product(item, settings) for item in items]})
+
+
+@app.post("/api/quick-items")
+def add_quick_item():
+    payload = json_body()
+    try:
+        price = int(payload.get("price_pence"))
+    except (TypeError, ValueError, OverflowError):
+        return money_error("Enter a price")
+    try:
+        product = store.add_quick_item(str(payload.get("name") or ""), price)
+    except ValueError as exc:
+        return money_error(str(exc))
+    return jsonify({"ok": True, "product": public_product(product)})
+
+
+IMAGE_TYPES = {".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
+
+
+def backup_image(product: dict) -> str:
+    """Link to catalogue photos and embed only photos the family added."""
+    if product["image_url"]:
+        return product["image_url"]
+    path = IMAGE_DIR / product["image_file"]
+    if not product["image_file"] or not path.is_file():
+        return ""
+    mime = IMAGE_TYPES.get(path.suffix.lower(), "image/jpeg")
+    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+
+
+@app.get("/api/backup")
+def export_backup():
+    keys = ("barcode", "name", "brand", "price_pence", "source", "icon", "visibility")
+    flags = ("use_icon", "unsuitable", "quick")
+    return jsonify({
+        "ok": True,
+        "backup": {
+            "format": FORMAT,
+            "version": VERSION,
+            "settings": store.get_settings(),
+            "cards": [{k: v for k, v in public_card(c).items() if k != "id"} for c in store.list_cards()],
+            "products": [
+                {**{k: p[k] for k in keys}, **{k: bool(p[k]) for k in flags}, "image": backup_image(p)}
+                for p in store.list_products()
+            ],
+        },
+    })
+
+
+@app.post("/api/backup")
+def import_backup():
+    try:
+        settings, cards, items = parse_backup(request.get_json(silent=True))
+    except BackupError as exc:
+        return money_error(str(exc))
+    old = {p["barcode"]: p for p in store.list_products()}
+    written: list[str] = []
+    try:
+        for item in items:
+            data = item.pop("image_data")
+            previous = old.get(item["barcode"])
+            if data:
+                item["image_file"] = store_image(item["barcode"], lambda path: save_image(data, path), versioned=True)
+                if item["image_file"]:
+                    written.append(item["image_file"])
+            elif previous and item["image_url"] and previous["image_url"] == item["image_url"]:
+                item["image_file"] = previous["image_file"]
+        store.replace_all(settings, cards, items)
+    except (sqlite3.Error, OSError):
+        app.logger.exception("Could not restore backup")
+        for name in written:
+            (IMAGE_DIR / name).unlink(missing_ok=True)
+        return money_error("Could not restore the backup", 500)
+    kept = {item.get("image_file") for item in items}
+    for previous in old.values():
+        if previous["image_file"] and previous["image_file"] not in kept:
+            (IMAGE_DIR / previous["image_file"]).unlink(missing_ok=True)
+    return jsonify({"ok": True, "settings": store.get_settings()})
+
+
 def replace_image(product: dict, image_file: str, image_url: str = "") -> dict:
     updated = store.update_product(
         product["barcode"], {"image_file": image_file, "image_url": image_url, "use_icon": False}
@@ -320,8 +416,9 @@ def edit_product(barcode: str):
     changes = {key: payload[key] for key in ("name", "icon", "visibility") if key in payload}
     if any(not isinstance(value, str) for value in changes.values()):
         return money_error("That change is not valid")
-    if "use_icon" in payload:
-        changes["use_icon"] = payload["use_icon"] is True
+    for flag in ("use_icon", "quick"):
+        if flag in payload:
+            changes[flag] = payload[flag] is True
     if "price_pence" in payload:
         try:
             changes["price_pence"] = int(payload["price_pence"])
@@ -441,7 +538,7 @@ def media(barcode: str):
     if not path.is_file():
         return money_error("No picture", 404)
     suffix = Path(product["image_file"]).suffix.lower()
-    mime = {".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}.get(suffix, "image/jpeg")
+    mime = IMAGE_TYPES.get(suffix, "image/jpeg")
     return send_from_directory(IMAGE_DIR, product["image_file"], mimetype=mime)
 
 

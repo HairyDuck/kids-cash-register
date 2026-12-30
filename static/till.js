@@ -4,7 +4,7 @@
   var REPEAT_SCAN_MS = 2500;
   var HOLD_MS = 900;
   var RECEIPT_MS = 6000;
-  var ICON_NAMES = ["bag", "apple", "carrot", "bread", "milk", "cheese", "drink", "sweet", "biscuit", "cake", "pizza", "tin", "egg", "cereal", "soap", "toy", "book", "pet"];
+  var ICON_NAMES = ["bag", "apple", "banana", "orange", "strawberry", "grapes", "carrot", "tomato", "broccoli", "bread", "milk", "cheese", "drink", "sweet", "biscuit", "cake", "pizza", "tin", "egg", "cereal", "soap", "toy", "book", "pet"];
 
   var LITTLE_ONES = {
     card_limit: false, exact_cash: false, picture_mode: true, speech: true, mystery_items: true,
@@ -20,6 +20,7 @@
     ["whole_prices", "tag", "Whole-number prices", "Rounds prices and shows a few big coins"],
     ["picture_mode", "smile", "Picture mode", "Bigger icons and a picture basket"],
     ["speech", "sound", "Talking till", "Says item names and thank you"],
+    ["quick_items", "grid", "Quick buttons", "Tap to add fruit, veg and other items without barcodes"],
     ["mystery_items", "gift", "Mystery items", "Unknown barcodes still go in the basket"],
     ["auto_close_receipt", "clock", "Close thank-you screen by itself", "The next scan also starts a new sale"],
     ["ignore_repeat_scans", "repeat", "Ignore quick repeat scans", "Stops one item being added twice by accident"],
@@ -27,7 +28,7 @@
     ["block_unsuitable", "shield", "Hide alcohol and tobacco", "Best guess only, so check items yourself"]
   ];
 
-  var settings = Object.assign({ shop_name: "Kids Cash Register", currency: "£", block_unsuitable: true }, LITTLE_ONES);
+  var settings = Object.assign({ shop_name: "Kids Cash Register", currency: "£", block_unsuitable: true, quick_items: true }, LITTLE_ONES);
   var serverSpeech = false;
   var basket = [];
   var mode = "shop";
@@ -65,6 +66,7 @@
     count: byId("basket-count"),
     total: byId("basket-total"),
     pay: byId("pay-btn"),
+    quick: byId("quick-open"),
     clear: byId("clear-basket"),
     overlay: byId("overlay"),
     sheet: byId("overlay-sheet"),
@@ -318,6 +320,48 @@
     speak(product.mystery ? "Ooh, a mystery item!" : spokenName(product.name));
   }
 
+  function openQuick() {
+    mode = "quick";
+    openSheet(
+      "<div class='sheet-head'><h2 id='overlay-title'>Pick something</h2><p class='total' id='quick-total'>" + money(basketTotal()) + "</p></div>" +
+      ERROR_LINE +
+      "<div class='quick-grid' id='quick-grid'><p class='muted'>Loading…</p></div>" +
+      "<div class='row-actions'>" + button("quick-done", "check", "Done", "pay-btn go") + "</div>",
+      "quick"
+    );
+    byId("quick-done").onclick = closeOverlay;
+    api("/api/quick-items").then(function (data) {
+      var grid = byId("quick-grid");
+      if (mode !== "quick" || !grid) return;
+      if (!data.ok) { grid.textContent = ""; offline(); return; }
+      var items = data.products || [];
+      grid.innerHTML = items.length ? "" : "<p class='big-note'>Nothing here yet. A grown-up can add items in Shopkeeper.</p>";
+      items.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-item";
+        btn.innerHTML = thumb(item) + "<span class='item-name'>" + escapeHtml(item.name) + "</span><span class='item-price'>" + money(item.price_pence) + "</span><span class='quick-qty'></span>";
+        var badge = btn.querySelector(".quick-qty");
+        function showQty() {
+          var line = basket.find(function (b) { return b.barcode === item.barcode; });
+          badge.textContent = line ? line.qty : "";
+          btn.setAttribute("aria-label", "Add " + item.name + ", " + money(item.price_pence) + (line ? ", " + line.qty + " in basket" : ""));
+        }
+        showQty();
+        btn.onclick = function () {
+          addProduct(item);
+          showQty();
+          byId("quick-total").textContent = money(basketTotal());
+        };
+        grid.appendChild(btn);
+      });
+    }).catch(function () {
+      if (mode !== "quick") return;
+      byId("quick-grid").textContent = "";
+      offline();
+    });
+  }
+
   /* Overlays */
 
   function stopCamera() {
@@ -349,6 +393,7 @@
     var note = byId("sheet-error") || byId("pay-note");
     if (note) {
       note.textContent = message;
+      note.classList.remove("ok-note");
       note.classList.add("bad-note");
     }
   }
@@ -607,7 +652,7 @@
     }
   }
 
-  function inAdmin() { return ["shopkeeper", "new-card", "add-item", "edit-item", "edit-name", "edit-price", "welcome"].indexOf(mode) >= 0; }
+  function inAdmin() { return ["shopkeeper", "new-card", "add-item", "edit-item", "edit-name", "edit-price", "welcome", "restore"].indexOf(mode) >= 0; }
 
   function maybeAutoFullscreen() {
     if (!autoFullscreen || inAdmin() || fullscreenElement()) return;
@@ -749,7 +794,7 @@
         if (products.length) list.insertAdjacentHTML("beforeend", "<p class='muted'>In your shop</p>");
       }
       products.forEach(function (product) {
-        var note = money(product.price_pence) + (product.blocked ? " · Hidden" : "");
+        var note = money(product.price_pence) + (product.quick ? " · Quick button" : "") + (product.blocked ? " · Hidden" : "");
         add(product, note, function () { editItem(product); });
       });
       if (!list.children.length) list.innerHTML = "<p class='muted'>No items yet. Scan something to add it.</p>";
@@ -763,10 +808,11 @@
       "<div class='centre'>" + icon("scan", "hero-icon") +
       "<p class='big-note'>Scan a barcode, or type it below.</p></div>" +
       manualForm("add", "Type a barcode", "Next") + ERROR_LINE +
-      "<div class='row-actions'>" + button("add-cancel", "back", "Back") + "</div>",
+      "<div class='row-actions'>" + button("add-cancel", "back", "Back") + button("add-quick", "grid", "No barcode? Add a quick button") + "</div>",
       "admin"
     );
     byId("add-cancel").onclick = function () { openShopkeeper("items"); };
+    byId("add-quick").onclick = function () { newItem(""); };
     bindManualForm("add-manual-scan", "add-barcode-entry");
     setStatus("Scan the item to add");
   }
@@ -802,7 +848,8 @@
       "<div class='editor-head'>" + thumb(item) +
       "<div class='row-text'><h2 id='overlay-title'>" + escapeHtml(item.name) + "</h2><small>" + money(item.price_pence) + priceNote + " · " + escapeHtml(item.barcode) + "</small></div></div>" +
       "<div class='editor-actions'>" + button("edit-name", "edit", "Name", "small-btn") + button("edit-price", "tag", "Price", "small-btn") +
-      button("edit-hide", item.blocked ? "eye" : "eyeoff", item.blocked ? "Show in shop" : "Hide from shop", "small-btn") + "</div>" +
+      button("edit-hide", item.blocked ? "eye" : "eyeoff", item.blocked ? "Show in shop" : "Hide from shop", "small-btn") +
+      "<button class='small-btn" + (item.quick ? " active" : "") + "' id='edit-quick' type='button' aria-pressed='" + Boolean(item.quick) + "'>" + glyph(item.quick ? "check" : "grid") + "<span>Quick button</span></button></div>" +
       (item.unsuitable ? "<p class='muted'>This looks like alcohol or tobacco.</p>" : "") +
       ERROR_LINE +
       "<p class='eyebrow'>Picture</p>" +
@@ -823,6 +870,7 @@
     byId("edit-name").onclick = function () { draft.name = item.name; renderName(); };
     byId("edit-price").onclick = function () { draft.price = (item.stored_price_pence / 100).toFixed(2); renderPrice(); };
     byId("edit-hide").onclick = function () { saveEdit({ visibility: item.blocked ? "show" : "hide" }); };
+    byId("edit-quick").onclick = function () { saveEdit({ quick: !item.quick }); };
     byId("edit-done").onclick = function () { openShopkeeper("items"); };
     if (hasPhoto) byId("pick-photo").onclick = function () { saveEdit({ use_icon: false }); };
     each("[data-pick]", function (btn) {
@@ -876,7 +924,7 @@
     mode = "edit-name";
     openSheet(
       "<h2 id='overlay-title'>Name this item</h2>" +
-      "<label class='eyebrow' for='add-name'>Item name for " + escapeHtml(draft.barcode) + "</label>" +
+      "<label class='eyebrow' for='add-name'>" + (draft.barcode ? "Item name for " + escapeHtml(draft.barcode) : "Quick button name") + "</label>" +
       "<input class='form-value form-input' id='add-name' type='text' maxlength='80' autocomplete='off' placeholder='Item name' value='" + escapeHtml(draft.name) + "'>" +
       keyboardHtml("text") + ERROR_LINE +
       "<div class='row-actions'>" + button("add-cancel", "back", "Back") + "</div>",
@@ -904,7 +952,7 @@
       var pence = Math.round(Number(draft.price) * 100);
       if (!pence || pence <= 0) { showError("Enter a price"); return; }
       if (draft.item) { saveEdit({ price_pence: pence }); return; }
-      send("/api/products", { barcode: draft.barcode, name: draft.name, price_pence: pence }).then(function (data) {
+      send(draft.barcode ? "/api/products" : "/api/quick-items", { barcode: draft.barcode, name: draft.name, price_pence: pence }).then(function (data) {
         if (!data.ok) { showError(data.error || "Could not save the item"); return; }
         editItem(data.product);
       }).catch(offline);
@@ -919,6 +967,7 @@
     byId("brand-name").textContent = settings.shop_name;
     els.shopkeeper.setAttribute("aria-label", settings.shop_name + ". Hold for shopkeeper");
     document.body.classList.toggle("kids", Boolean(settings.picture_mode));
+    els.quick.classList.toggle("hidden", !settings.quick_items);
     els.clear.innerHTML = glyph("bin") + "<span>" + (settings.hold_to_remove ? "Hold to clear" : "Clear") + "</span>";
     renderBasket();
     if (!basket.length) showReady();
@@ -959,7 +1008,17 @@
       "<div class='shop-item'><strong>Currency</strong><div class='presets'>" + ["£", "$", "€"].map(function (c) {
         var on = settings.currency === c;
         return "<button class='small-btn" + (on ? " active" : "") + "' data-currency='" + c + "' type='button' aria-pressed='" + on + "'>" + c + "</button>";
-      }).join("") + "</div></div>";
+      }).join("") + "</div></div>" +
+      "<div class='shop-item backup-row'><span class='row-text'><strong>Backup</strong><small>" +
+      (hosted ? "Your shop is only saved in this browser. Keep a copy somewhere safe." : "Save your settings, cards and items to a file.") + "</small></span>" +
+      "<div class='presets'>" + button("backup-save", "download", "Save backup", "small-btn") +
+      "<label class='small-btn file-btn'>" + glyph("upload") + "<span>Restore</span><input class='sr-only' id='backup-file' type='file' accept='.json,application/json'></label></div></div>";
+    byId("backup-save").onclick = saveBackup;
+    byId("backup-file").onchange = function (event) {
+      var file = event.target.files[0];
+      event.target.value = "";
+      if (file) readBackup(file);
+    };
     byId("preset-little").onclick = function () { saveSettings(LITTLE_ONES); };
     byId("preset-big").onclick = function () { saveSettings(BIG_KIDS); };
     each("[data-option]", function (btn) {
@@ -978,6 +1037,55 @@
       btn.onclick = function () { saveSettings({ currency: btn.getAttribute("data-currency") }); };
     });
     byId("edit-shop-name").onclick = function () { draft.name = settings.shop_name; renderShopName(); };
+  }
+
+  function saveBackup() {
+    api("/api/backup").then(function (data) {
+      if (!data.ok) { showError(data.error || "Could not make a backup"); return; }
+      var url = URL.createObjectURL(new Blob([JSON.stringify(data.backup)], { type: "application/json" }));
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "kids-cash-register-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }).catch(offline);
+  }
+
+  function readBackup(file) {
+    if (file.size > 50000000) { showError("That backup is too big. The limit is 50 MB."); return; }
+    file.text().then(function (text) {
+      var backup = JSON.parse(text);
+      if (!backup || backup.format !== "kids-cash-register-backup" || !Array.isArray(backup.cards) || !Array.isArray(backup.products)) throw new Error("format");
+      confirmRestore(backup);
+    }).catch(function () { showError("That is not a Kids Cash Register backup"); });
+  }
+
+  function countOf(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function confirmRestore(backup) {
+    mode = "restore";
+    openSheet(
+      "<h2 id='overlay-title'>Restore this backup?</h2>" +
+      "<div class='centre'><p class='big-note'>It has " + countOf(backup.cards.length, "card") + " and " + countOf(backup.products.length, "item") + ".</p>" +
+      "<p class='muted'>Your current settings, cards and items will be replaced.</p></div>" + ERROR_LINE +
+      "<div class='row-actions'>" + button("restore-cancel", "close", "Cancel") + button("restore-go", "upload", "Replace and restore", "pay-btn") + "</div>",
+      "admin"
+    );
+    byId("restore-cancel").onclick = function () { openShopkeeper("settings"); };
+    byId("restore-go").onclick = function () {
+      var go = byId("restore-go");
+      go.disabled = true;
+      send("/api/backup", backup).then(function (data) {
+        if (!data.ok) { go.disabled = false; showError(data.error || "Could not restore the backup"); return; }
+        basket = [];
+        applySettings(data.settings);
+        openShopkeeper("settings");
+        byId("sheet-error").className = "sheet-error ok-note";
+        byId("sheet-error").textContent = "Backup restored.";
+      }).catch(function () { go.disabled = false; offline(); });
+    };
   }
 
   function renderShopName() {
@@ -1029,6 +1137,7 @@
   function handleScan(code, typed) {
     if (mode === "welcome") closeOverlay();
     if (mode === "receipt" && settings.auto_close_receipt) finishSale();
+    if (mode === "quick") closeOverlay();
     if (["shop", "pay", "card", "add-item"].indexOf(mode) < 0) return;
     var forShop = mode !== "add-item";
     if (forShop && !typed && isRepeat(code)) return;
@@ -1036,6 +1145,7 @@
     setStatus("Looking it up…");
     if (!forShop) byId("sheet-error").textContent = "Looking it up…";
     send("/api/scan", { code: code, shop: forShop }).then(function (data) {
+      if (mode === "quick" && asked === "shop") closeOverlay();
       if (mode !== asked) return;
       if (!data.ok) {
         beep(false);
@@ -1143,7 +1253,7 @@
     openSheet(
       "<div class='centre'>" + icon("basket", "hero-icon bounce") +
       "<h2 id='overlay-title'>Welcome to Kids Cash Register</h2>" +
-      "<p class='big-note'>Scan a real barcode with a USB scanner, or type the numbers in.</p>" +
+      "<p class='big-note'>Scan a real barcode with a USB scanner, type the numbers in, or tap Pick items.</p>" +
       "<p class='muted'>Grown-ups: press and hold the shop name at the top to change settings. Everything stays in this browser.</p></div>" +
       "<div class='row-actions'>" + button("welcome-try", "plus", "Try a sample") + button("welcome-go", "check", "Let's play", "pay-btn go") + "</div>"
     );
@@ -1181,6 +1291,8 @@
   document.addEventListener("fullscreenchange", syncFullscreenButton);
   document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
   els.pay.onclick = startPay;
+  els.quick.innerHTML = icon("banana") + "<span>Pick items</span>";
+  els.quick.onclick = openQuick;
   bindHold(els.clear, clearBasket, function () { setStatus("Hold Clear to empty the basket"); });
   els.shopkeeper.addEventListener("contextmenu", function (event) { event.preventDefault(); });
   els.shopkeeper.addEventListener("pointerdown", function () {

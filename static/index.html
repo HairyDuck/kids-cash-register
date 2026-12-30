@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f7c78">
   <title>Kids Cash Register – free pretend play till with barcode scanner</title>
-  <meta name="description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on a Raspberry Pi.">
+  <meta name="description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on your own computer.">
   <meta property="og:title" content="Kids Cash Register">
-  <meta property="og:description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on a Raspberry Pi.">
+  <meta property="og:description" content="A free pretend play cash register for kids. Scan real product barcodes, see their photos and pay with play money. Works in your browser or on your own computer.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/till.css">
@@ -33,6 +33,7 @@
             <p class="eyebrow" id="product-brand">Ready</p>
             <h1 id="product-name">Scan the barcode</h1>
             <p class="price" id="product-price"></p>
+            <button class="quick-open" id="quick-open" type="button"></button>
             <form class="manual-scan" id="manual-scan">
               <label class="sr-only" for="barcode-entry">Barcode</label>
               <input id="barcode-entry" name="barcode" inputmode="numeric" autocomplete="off" placeholder="Type a barcode">

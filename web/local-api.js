@@ -28,7 +28,7 @@
     try {
       root.localStorage.setItem(PREFIX + key, JSON.stringify(value));
     } catch (err) {
-      if (err && err.name === "QuotaExceededError") fail("Browser storage is full. Use icons instead of uploaded photos.");
+      if (err && err.name === "QuotaExceededError") fail("Browser storage is full. Use an icon for this item.");
       memory[key] = value; /* Storage is blocked, so keep data for this visit only. */
     }
   }
@@ -168,7 +168,21 @@
 
   /* Products */
 
-  function getProducts() { return read("products", {}); }
+  function isQuickCode(code) { return isEan13(code) && code.indexOf(C.quickPrefix) === 0; }
+
+  function getProducts() {
+    var products = read("products", {});
+    if (!read("quick-seeded", false)) {
+      C.quickDefaults.forEach(function (d) {
+        if (!products[d.barcode]) products[d.barcode] = newProduct(d.barcode, Object.assign({ source: "quick", quick: true }, d));
+      });
+      try {
+        write("products", products);
+        write("quick-seeded", true);
+      } catch (err) { /* Storage is full; the defaults still show for this visit. */ }
+    }
+    return products;
+  }
 
   function saveProduct(product) {
     var products = getProducts();
@@ -186,7 +200,7 @@
       barcode: p.barcode, name: p.name, brand: p.brand,
       price_pence: salePrice(p.price_pence, settings), stored_price_pence: p.price_pence,
       image: p.image, image_url: "", source: p.source, icon: p.icon, use_icon: p.use_icon,
-      visibility: p.visibility, unsuitable: p.unsuitable, blocked: isBlocked(p, settings)
+      visibility: p.visibility, unsuitable: p.unsuitable, blocked: isBlocked(p, settings), quick: Boolean(p.quick)
     };
   }
 
@@ -206,7 +220,7 @@
   function newProduct(code, fields) {
     return Object.assign({
       barcode: code, brand: "", image: "", price_pence: playPrice(code), source: "shop",
-      icon: guessIcon(fields.name), use_icon: false, unsuitable: isUnsuitable(fields.name), visibility: "auto"
+      icon: guessIcon(fields.name), use_icon: false, unsuitable: isUnsuitable(fields.name), visibility: "auto", quick: false
     }, fields);
   }
 
@@ -242,6 +256,7 @@
     if ("icon" in body) p.icon = C.icons.indexOf(body.icon) >= 0 ? body.icon : fail("Unknown icon");
     if ("visibility" in body) p.visibility = C.visibilities.indexOf(body.visibility) >= 0 ? body.visibility : fail("Unknown visibility");
     if ("use_icon" in body) p.use_icon = body.use_icon === true;
+    if ("quick" in body) p.quick = body.quick === true;
     if (body.image_url) {
       var url = safeUrl(String(body.image_url).trim());
       if (!url || !(await imageLoads(url))) fail("Could not get a picture from that link");
@@ -359,7 +374,10 @@
     if (C.cardColours.indexOf(body.colour) < 0) fail("Unknown card colour");
     var cards = getCards();
     var id = cards.reduce(function (max, c) { return Math.max(max, c.id); }, 0) + 1;
-    var card = { id: id, name: name, barcode: cardCode(id), colour: body.colour, balance_pence: checkBalance(body.balance_pence) };
+    /* A restored backup can hold barcodes that do not follow the ids. */
+    var serial = id;
+    while (cards.some(function (c) { return c.barcode === cardCode(serial); })) serial++;
+    var card = { id: id, name: name, barcode: cardCode(serial), colour: body.colour, balance_pence: checkBalance(body.balance_pence) };
     write("cards", cards.concat([card]));
     return { card: withSvg(card) };
   }
@@ -394,7 +412,7 @@
 
     var kind = "unknown";
     try {
-      for (var i = 0; i < list.length; i++) {
+      for (var i = 0; i < list.length && !isQuickCode(code); i++) {
         var hit = await lookup(list[i]);
         if (hit) return productResult(saveProduct(newProduct(list[i], hit)), settings, forShop);
       }
@@ -402,7 +420,7 @@
       if (err instanceof UserError) throw err;
       kind = "offline";
     }
-    logFailed(code, kind === "offline" ? "offline" : "not_found");
+    if (!isQuickCode(code)) logFailed(code, kind === "offline" ? "offline" : "not_found");
     if (!forShop || !settings.mystery_items) return { kind: kind, barcode: code };
     var price = playPrice(code);
     return {
@@ -459,6 +477,87 @@
     };
   }
 
+  function listQuick() {
+    return { products: listProducts().products.filter(function (p) { return p.quick && !p.blocked; }) };
+  }
+
+  function addQuick(body) {
+    var name = checkName(body.name);
+    var price = checkPrice(body.price_pence);
+    var last = Object.keys(getProducts()).filter(isQuickCode).reduce(function (max, c) { return Math.max(max, Number(c.slice(4, 12))); }, 0);
+    var code = withCheck(C.quickPrefix + String(last + 1).padStart(8, "0"));
+    var product = saveProduct(newProduct(code, { name: name, price_pence: price, source: "quick", quick: true }));
+    return { product: publicProduct(product, getSettings()) };
+  }
+
+  /* Backup, in the same format as till/backup.py */
+
+  function exportBackup() {
+    var products = getProducts();
+    return {
+      backup: {
+        format: C.backupFormat, version: C.backupVersion, settings: getSettings(),
+        cards: getCards().map(function (c) { return { name: c.name, barcode: c.barcode, colour: c.colour, balance_pence: c.balance_pence }; }),
+        products: Object.keys(products).map(function (code) { return Object.assign({ quick: false }, products[code]); })
+      }
+    };
+  }
+
+  function backupList(value, limit) {
+    if (!Array.isArray(value) || value.length > limit || value.some(function (v) { return !v || typeof v !== "object"; })) fail("The backup file is damaged");
+    return value;
+  }
+
+  function backupImage(value) {
+    if (typeof value !== "string") return "";
+    if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
+    return value.length <= 2000 ? safeUrl(value) : "";
+  }
+
+  function importBackup(data) {
+    if (!data || data.format !== C.backupFormat) fail("That is not a Kids Cash Register backup");
+    if (data.version !== C.backupVersion) fail("That backup is from a newer version");
+    if (!data.settings || typeof data.settings !== "object") fail("The backup file is damaged");
+    var settings = Object.assign({}, C.defaults);
+    Object.keys(C.defaults).forEach(function (key) {
+      if (!(key in data.settings)) return;
+      var value = data.settings[key];
+      if (key === "shop_name") {
+        value = clean(value);
+        if (!value || value.length > 24) fail("Shop name must be 1 to 24 characters");
+      } else if (key === "currency" ? C.currencies.indexOf(value) < 0 : typeof value !== "boolean") fail("The backup file is damaged");
+      settings[key] = value;
+    });
+    var seen = {};
+    var cards = backupList(data.cards, 500).map(function (c, i) {
+      var name = clean(c.name);
+      if (!name || name.length > 24 || typeof c.barcode !== "string" || !isCard(c.barcode) || C.cardColours.indexOf(c.colour) < 0 || seen[c.barcode]) fail("A card in the backup is not valid");
+      seen[c.barcode] = true;
+      return { id: i + 1, name: name, barcode: c.barcode, colour: c.colour, balance_pence: checkBalance(c.balance_pence) };
+    });
+    if (!cards.length) fail("The backup has no cards");
+    var products = {};
+    backupList(data.products, 10000).forEach(function (p) {
+      if (typeof p.barcode !== "string" || !/^[0-9]{8,14}$/.test(p.barcode) || isCard(p.barcode) || products[p.barcode]) fail("An item in the backup is not valid");
+      products[p.barcode] = {
+        barcode: p.barcode, name: checkName(p.name), brand: clean(p.brand).slice(0, 60), image: backupImage(p.image),
+        price_pence: checkPrice(p.price_pence), source: clean(p.source).slice(0, 30) || "shop",
+        icon: C.icons.indexOf(p.icon) >= 0 ? p.icon : "bag",
+        visibility: C.visibilities.indexOf(p.visibility) >= 0 ? p.visibility : "auto",
+        use_icon: p.use_icon === true, unsuitable: p.unsuitable === true, quick: p.quick === true
+      };
+    });
+    try {
+      write("products", products);
+    } catch (err) {
+      fail("That backup is too big for this browser");
+    }
+    write("quick-seeded", true);
+    write("cards", cards);
+    write("settings", settings);
+    return { settings: settings };
+  }
+
   function route(method, path, body) {
     var key = method + " " + path;
     var m;
@@ -468,6 +567,10 @@
       case "POST /api/scan": return scan(body);
       case "GET /api/products": return listProducts();
       case "POST /api/products": return addProduct(body);
+      case "GET /api/quick-items": return listQuick();
+      case "POST /api/quick-items": return addQuick(body);
+      case "GET /api/backup": return exportBackup();
+      case "POST /api/backup": return importBackup(body);
       case "GET /api/failed-scans": return listFailed();
       case "GET /api/cards": return listCards();
       case "POST /api/cards": return addCard(body);

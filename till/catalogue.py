@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
+from till.barcode import quick_barcode_for
+
 ICONS = (
-    "bag", "apple", "carrot", "bread", "milk", "cheese", "drink", "sweet",
+    "bag", "apple", "banana", "orange", "strawberry", "grapes", "carrot", "tomato", "broccoli", "bread", "milk", "cheese", "drink", "sweet",
     "biscuit", "cake", "pizza", "tin", "egg", "cereal", "soap", "toy", "book", "pet",
 )
 
@@ -23,14 +25,29 @@ _ICON_WORDS = (
     ("bread", r"breads?|loaf|bread rolls?|bagels?|wraps?|crumpets?|croissants?|brioche"),
     ("cereal", r"cereals?|oats|porridge|muesli|granola|cornflakes|rice|pasta|spaghetti"),
     ("tin", r"beans?|beanz|soups?|tinned|canned|tuna|ketchup|baked"),
-    ("apple", r"apples?|bananas?|oranges?|berries|strawberr(y|ies)|grapes?|pears?|fruits?"),
-    ("carrot", r"carrots?|peas|broccoli|potato(es)?|tomato(es)?|vegetables?|salad|onions?"),
+    ("banana", r"bananas?"),
+    ("orange", r"oranges?|satsumas?|clementines?"),
+    ("strawberry", r"strawberr(y|ies)|raspberr(y|ies)|berries"),
+    ("grapes", r"grapes?"),
+    ("apple", r"apples?|pears?|fruits?"),
+    ("tomato", r"tomato(es)?"),
+    ("broccoli", r"broccoli|peas|salad|cucumbers?"),
+    ("carrot", r"carrots?|potato(es)?|vegetables?|onions?"),
     ("soap", r"soap|shampoo|cleaners?|washing|detergent|toothpaste|lotion|wipes|bleach|moisturi[sz]er|deodorant"),
     ("toy", r"toys?|lego|duplo|dolls?|puzzles?|board games?|play-?doh"),
     ("book", r"books?"),
     ("pet", r"(?<!hot )dogs?|cats?|pets?"),
 )
 _ICON_PATTERNS = tuple((icon, re.compile(rf"\b(?:{words})\b")) for icon, words in _ICON_WORDS)
+QUICK_DEFAULTS = tuple(
+    {"barcode": quick_barcode_for(number), "name": name, "icon": icon, "price_pence": price}
+    for number, (name, icon, price) in enumerate((
+        ("Apple", "apple", 50), ("Banana", "banana", 50), ("Orange", "orange", 60),
+        ("Strawberries", "strawberry", 250), ("Grapes", "grapes", 200), ("Carrots", "carrot", 75),
+        ("Tomatoes", "tomato", 100), ("Broccoli", "broccoli", 85), ("Bread", "bread", 120),
+        ("Croissant", "bread", 99), ("Cupcake", "cake", 150), ("Cookie", "biscuit", 60),
+    ), start=1)
+)
 _SOURCE_ICONS = {"openlibrary": "book", "openbeautyfacts": "soap", "openpetfoodfacts": "pet"}
 
 _UNSUITABLE_TAGS = {

@@ -7,6 +7,12 @@
   var items = {
     bag: "<path d='M22 22v-5a10 10 0 0 1 20 0v5' fill='none'/><path d='M12 22h40l-3 34H15z' fill='#ff8a65'/><circle cx='25' cy='37' r='2' fill='#2b2d42'/><circle cx='39' cy='37' r='2' fill='#2b2d42'/><path d='M25 44q7 6 14 0' fill='none'/>",
     apple: "<path d='M32 20c-8-8-22-2-20 14 2 14 10 24 20 19 10 5 18-5 20-19 2-16-12-22-20-14z' fill='#ef5350'/><path d='M32 20q0-8 4-12' fill='none'/><path d='M35 14q8-9 15-4-6 8-15 4z' fill='#66bb6a'/><path d='M20 30q1-4 5-5' fill='none' stroke='#fff'/>",
+    banana: "<path d='M48 12c10 20 2 46-28 44-8-1-14-4-14-8 0-3 4-4 8-4 14-1 24-14 26-32z' fill='#ffd93b'/><path d='M40 12l1-7h7v7z' fill='#8d6e63'/><path d='M16 50q26 0 30-30' fill='none' stroke='#e0a800'/>",
+    orange: "<circle cx='32' cy='36' r='21' fill='#ffa726'/><path d='M32 16q6-11 17-8-4 10-17 8z' fill='#66bb6a'/><g fill='#e07b00' stroke='none'><circle cx='38' cy='40' r='1.8'/><circle cx='43' cy='34' r='1.8'/><circle cx='36' cy='47' r='1.8'/></g><path d='M19 32q2-6 7-8' fill='none' stroke='#fff'/>",
+    strawberry: "<path d='M32 58C18 50 10 36 12 26c2-10 12-10 20-8 8-2 18-2 20 8 2 10-6 24-20 32z' fill='#ef5350'/><path d='M18 20l8-4-2-6 8 4 8-4-2 6 8 4-9 1-5 5-5-5z' fill='#66bb6a'/><g fill='#ffe082' stroke='none'><ellipse cx='22' cy='31' rx='1.6' ry='2.4'/><ellipse cx='32' cy='33' rx='1.6' ry='2.4'/><ellipse cx='42' cy='31' rx='1.6' ry='2.4'/><ellipse cx='27' cy='41' rx='1.6' ry='2.4'/><ellipse cx='37' cy='41' rx='1.6' ry='2.4'/><ellipse cx='32' cy='49' rx='1.6' ry='2.4'/></g>",
+    grapes: "<path d='M32 18q0-8 6-12' fill='none' stroke-width='3.5'/><path d='M34 12q10-8 16 0-8 6-16 0z' fill='#66bb6a'/><g fill='#9575cd'><circle cx='18' cy='25' r='8'/><circle cx='46' cy='25' r='8'/><circle cx='32' cy='25' r='8'/><circle cx='25' cy='38' r='8'/><circle cx='39' cy='38' r='8'/><circle cx='32' cy='50' r='8'/></g>",
+    tomato: "<ellipse cx='32' cy='37' rx='24' ry='20' fill='#f4511e'/><path d='M32 10v8M32 24l-6 4-1-6-11-1 9-5 9 2 9-2 9 5-11 1-1 6z' fill='#43a047'/><path d='M16 36q1-5 5-7' fill='none' stroke='#fff'/>",
+    broccoli: "<path d='M25 36h14l2 22H23z' fill='#aed581'/><path d='M14 40c-10-2-9-16 0-17 0-12 14-15 18-8 4-7 18-4 18 8 9 1 10 15 0 17-4 6-12 5-18 1-6 4-14 5-18-1z' fill='#43a047'/><path d='M22 28q3-3 6 0M36 24q3-3 6 0M30 34q3-3 6 0' fill='none' stroke='#2e7d32'/>",
     carrot: "<path d='M40 22q2-12 10-14 0 8-6 14 8-4 12 2-6 4-14 2z' fill='#66bb6a'/><path d='M34 20q14 0 14 14L12 56z' fill='#ff9800'/><path d='M30 26l5 5M22 36l4 4M36 40l-4-4' fill='none'/>",
     bread: "<path d='M14 30C4 26 8 12 32 12s28 14 18 18v24H14z' fill='#e0a15a'/><path d='M20 28c-6-4 0-10 12-10s18 6 12 10v20H20z' fill='#ffe0a8' stroke='none'/>",
     milk: "<path d='M22 8h20v8l8 12v28H14V28l8-12z' fill='#fff'/><path d='M14 28h36v16H14z' fill='#64b5f6'/><path d='M22 16h20' fill='none'/><circle cx='32' cy='36' r='4' fill='#fff'/>",
@@ -57,6 +63,9 @@
     shield: "<path d='M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4'/>",
     smile: "<circle cx='12' cy='12' r='9'/><path d='M8 14a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01'/>",
     camera: "<path d='M3 8h4l2-3h6l2 3h4v11H3z'/><circle cx='12' cy='13' r='4'/>",
+    download: "<path d='M12 4v11M7 10l5 5 5-5M5 20h14'/>",
+    upload: "<path d='M12 15V4M7 9l5-5 5 5M5 20h14'/>",
+    grid: "<rect x='4' y='4' width='6' height='6' rx='1'/><rect x='14' y='4' width='6' height='6' rx='1'/><rect x='4' y='14' width='6' height='6' rx='1'/><rect x='14' y='14' width='6' height='6' rx='1'/>",
     tag: "<path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1'/>"
   };
 

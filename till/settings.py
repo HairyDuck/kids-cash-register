@@ -20,6 +20,7 @@ DEFAULTS: dict[str, Any] = {
     "hold_to_remove": True,
     "whole_prices": True,
     "block_unsuitable": True,
+    "quick_items": True,
 }
 
 

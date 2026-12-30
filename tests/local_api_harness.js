@@ -37,7 +37,7 @@ const call = (p, body, method) => api.request(p, body ? { method: method || "POS
   const items = [{ barcode: "5000157024671", qty: 2 }];
   out.found = await call("/api/scan", { code: "500015702467", shop: true });
   out.blocked = await call("/api/scan", { code: "5000299225011", shop: true });
-  out.mystery = await call("/api/scan", { code: "2999999999991", shop: true });
+  out.mystery = await call("/api/scan", { code: "2899999999991", shop: true });
   out.failed = await call("/api/failed-scans");
   out.easyCash = await call("/api/checkout", { method: "cash", items, tendered_pence: 0 });
   await call("/api/settings", { card_limit: true, exact_cash: true, shop_name: "Corner Shop" });
@@ -50,5 +50,17 @@ const call = (p, body, method) => api.request(p, body ? { method: method || "POS
   out.edited = await call("/api/products/5000157024671", { name: "Beans", visibility: "hide" }, "PATCH");
   out.hidden = await call("/api/scan", { code: "5000157024671", shop: true });
   out.newCard = await call("/api/cards", { name: "Jo", colour: "gold", balance_pence: 500 });
+  out.quick = (await call("/api/quick-items")).products;
+  out.newQuick = await call("/api/quick-items", { name: "Strawberries", price_pence: 300 });
+  out.backup = (await call("/api/backup")).backup;
+  const edited = JSON.parse(JSON.stringify(out.backup));
+  edited.settings.shop_name = "Restored";
+  edited.cards = [{ name: "Kit", barcode: "9900000000028", colour: "teal", balance_pence: 100 }];
+  edited.products = edited.products.slice(0, 2);
+  edited.products[0].image = "javascript:alert(1)";
+  out.badBackup = await call("/api/backup", Object.assign({}, edited, { products: [{ barcode: "x" }] }));
+  out.restored = await call("/api/backup", edited);
+  out.afterRestore = (await call("/api/backup")).backup;
+  out.cardAfterRestore = await call("/api/cards", { name: "Mo", colour: "gold", balance_pence: 500 });
   console.log(JSON.stringify(out));
 })();

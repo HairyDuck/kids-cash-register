@@ -10,7 +10,7 @@ import json
 import shutil
 from pathlib import Path
 
-from till import barcode, catalogue, lookup, settings, store
+from till import backup, barcode, catalogue, lookup, settings, store
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = '<script src="config.js"></script>\n  <script src="local-api.js"></script>\n  '
@@ -29,6 +29,10 @@ def shared_config() -> dict:
         "priceSteps": barcode.PRICE_STEPS,
         "ean": {"L": barcode._L, "G": barcode._G, "R": barcode._R, "parity": barcode._PARITY},
         "icons": catalogue.ICONS,
+        "quickPrefix": barcode.QUICK_PREFIX,
+        "quickDefaults": catalogue.QUICK_DEFAULTS,
+        "backupFormat": backup.FORMAT,
+        "backupVersion": backup.VERSION,
         "iconWords": catalogue._ICON_WORDS,
         "sourceIcons": catalogue._SOURCE_ICONS,
         "unsuitableTags": sorted(catalogue._UNSUITABLE_TAGS),

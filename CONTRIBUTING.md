@@ -19,7 +19,6 @@ Thanks for wanting to help. Whether you're a parent with an idea or a developer 
 - Translations and more currencies
 - More free product databases
 - Camera scanning on iPhone and iPad
-- Quick buttons for loose fruit and vegetables
 
 ## Getting set up
 
@@ -41,12 +40,14 @@ To try the browser-only version:
 .venv/bin/python -m http.server 8000 -d dist
 ```
 
+To try your changes in Docker, run `docker compose up --build`.
+
 ## Project layout
 
 | Path | What's there |
 |---|---|
 | `app.py` | Flask routes for the self-hosted version |
-| `till/` | Storage, barcodes, product lookup, settings and speech |
+| `till/` | Storage, barcodes, product lookup, settings, backups and speech |
 | `static/` | The shared interface, in plain HTML, CSS and JavaScript |
 | `web/local-api.js` | Browser-only backend for the hosted version |
 | `deploy/` | Static site build script and Raspberry Pi service |
@@ -60,6 +61,7 @@ To try the browser-only version:
 - Support Python 3.9 and newer, and keep the interface free of a build step.
 - Add tests for backend changes. Install Node.js to run the browser backend tests too.
 - Settings, icons and word lists are shared automatically. Other behaviour changes need updating in both `till/` and `web/local-api.js`.
+- Keep the backup format in `till/backup.py` and `web/local-api.js` in step, and keep older backups readable.
 - Put anything that changes how play works behind a setting in `till/settings.py`.
 - Database changes must upgrade existing databases in place.
 - Check screen changes at 800×480 and on a narrow phone screen.

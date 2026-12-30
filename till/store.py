@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from till.barcode import card_barcode_for, play_price_pence
-from till.catalogue import ICONS, guess_icon, is_unsuitable
+from till.barcode import QUICK_PREFIX, card_barcode_for, play_price_pence, quick_barcode_for
+from till.catalogue import ICONS, QUICK_DEFAULTS, guess_icon, is_unsuitable
 from till.settings import DEFAULTS, sale_price, validate_settings
 
 CARD_COLOURS = ("coral", "teal", "gold", "purple")
@@ -22,6 +22,7 @@ _PRODUCT_COLUMNS = {
     "use_icon": "INTEGER NOT NULL DEFAULT 0",
     "unsuitable": "INTEGER NOT NULL DEFAULT 0",
     "visibility": "TEXT NOT NULL DEFAULT 'auto'",
+    "quick": "INTEGER NOT NULL DEFAULT 0",
 }
 
 
@@ -106,6 +107,11 @@ class Store:
                 """
             )
             self._migrate_products(conn)
+            # Seed once, so quick items removed by a restore stay removed.
+            if not conn.execute("SELECT 1 FROM settings WHERE key = 'quick_seeded'").fetchone():
+                for item in QUICK_DEFAULTS:
+                    self._insert_product(conn, {**item, "source": "quick", "quick": True})
+                conn.execute("INSERT INTO settings (key, value) VALUES ('quick_seeded', 'true')")
             count = conn.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
             if count == 0:
                 now = utc_now()
@@ -129,6 +135,56 @@ class Store:
                     "UPDATE products SET icon = ?, unsuitable = ? WHERE barcode = ?",
                     (guess_icon(row["name"], source=row["source"]), int(is_unsuitable(row["name"])), row["barcode"]),
                 )
+
+    @staticmethod
+    def _insert_product(conn: sqlite3.Connection, item: dict[str, Any]) -> None:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO products (barcode, name, brand, image_file, image_url, price_pence, source,
+                updated_at, icon, use_icon, unsuitable, visibility, quick)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (item["barcode"], item["name"], item.get("brand", ""), item.get("image_file", ""),
+             item.get("image_url", ""), item["price_pence"], item["source"], utc_now(), item["icon"],
+             int(item.get("use_icon", False)), int(item.get("unsuitable", False)),
+             item.get("visibility", "auto"), int(item.get("quick", False))),
+        )
+
+    def add_quick_item(self, name: str, price_pence: int) -> dict[str, Any]:
+        name = _check_product(name, price_pence)
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT MAX(barcode) FROM products WHERE barcode LIKE ? AND length(barcode) = 13",
+                (QUICK_PREFIX + "%",),
+            ).fetchone()[0]
+            serial = int(row[4:12]) + 1 if row and row[4:12].isdigit() else 1
+            barcode = quick_barcode_for(serial)
+            self._insert_product(conn, {
+                "barcode": barcode, "name": name, "price_pence": price_pence,
+                "source": "quick", "icon": guess_icon(name), "quick": True,
+            })
+        product = self.get_product(barcode)
+        assert product is not None
+        return product
+
+    def replace_all(self, settings: dict[str, Any], cards: list[dict[str, Any]], products: list[dict[str, Any]]) -> None:
+        """Swap in a backup in one transaction. Past sales are kept without their card link."""
+        now = utc_now()
+        with self.connect() as conn:
+            conn.execute("UPDATE sales SET card_id = NULL")
+            conn.execute("DELETE FROM cards")
+            conn.execute("DELETE FROM products")
+            conn.execute("DELETE FROM settings WHERE key != 'quick_seeded'")
+            conn.executemany(
+                "INSERT INTO settings (key, value) VALUES (?, ?)",
+                [(key, json.dumps(value)) for key, value in settings.items()],
+            )
+            conn.executemany(
+                "INSERT INTO cards (name, barcode, colour, balance_pence, created_at) VALUES (?, ?, ?, ?, ?)",
+                [(c["name"], c["barcode"], c["colour"], c["balance_pence"], now) for c in cards],
+            )
+            for product in products:
+                self._insert_product(conn, product)
 
     def get_settings(self) -> dict[str, Any]:
         with self.connect() as conn:
@@ -197,7 +253,7 @@ class Store:
         product = self.get_product(barcode)
         if product is None:
             raise KeyError("Product not found")
-        allowed = {"name", "price_pence", "image_file", "image_url", "icon", "use_icon", "visibility"}
+        allowed = {"name", "price_pence", "image_file", "image_url", "icon", "use_icon", "visibility", "quick"}
         if not set(changes) <= allowed:
             raise ValueError("That cannot be changed")
         merged = {**product, **changes}
@@ -210,11 +266,11 @@ class Store:
             conn.execute(
                 """
                 UPDATE products SET name = ?, price_pence = ?, image_file = ?, image_url = ?,
-                    icon = ?, use_icon = ?, visibility = ?, updated_at = ?
+                    icon = ?, use_icon = ?, visibility = ?, quick = ?, updated_at = ?
                 WHERE barcode = ?
                 """,
                 (merged["name"], merged["price_pence"], merged["image_file"], merged["image_url"],
-                 merged["icon"], int(bool(merged["use_icon"])), merged["visibility"], utc_now(), barcode),
+                 merged["icon"], int(bool(merged["use_icon"])), merged["visibility"], int(bool(merged["quick"])), utc_now(), barcode),
             )
         updated = self.get_product(barcode)
         assert updated is not None

@@ -100,6 +100,19 @@ def is_card_barcode(code: str) -> bool:
     return len(digits) == 13 and digits.startswith(CARD_PREFIX) and ean13_is_valid(digits)
 
 
+# In-store range, used for items that have no barcode of their own.
+QUICK_PREFIX = "2999"
+
+
+def quick_barcode_for(serial: int) -> str:
+    body = f"{QUICK_PREFIX}{serial:08d}"
+    return body + ean13_check_digit(body)
+
+
+def is_quick_barcode(code: str) -> bool:
+    return code.startswith(QUICK_PREFIX) and ean13_is_valid(code)
+
+
 def card_barcode_for(serial: int) -> str:
     if serial < 1 or serial > 9_999_999_999:
         raise ValueError("Card serial out of range")

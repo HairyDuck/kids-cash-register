@@ -7,13 +7,14 @@ from pathlib import Path
 import pytest
 
 from deploy.build_static import build
+from till.backup import parse_backup
 from till.barcode import card_barcode_for, ean13_modules, play_price_pence, scan_candidates
-from till.catalogue import guess_icon, is_unsuitable
+from till.catalogue import QUICK_DEFAULTS, guess_icon, is_unsuitable
 
 CODES = ["800869800207", "8008698002070", "03600029145", "036000291452", "990000000001", "12345678"]
 NAMES = [
     "Apple juice", "Chocolate Chip Oat Bar", "Ice cream", "Hot dogs", "Red Wine", "Ginger beer",
-    "Alcohol free beer", "Fruit cocktail", "Something", "Pizza base",
+    "Alcohol free beer", "Fruit cocktail", "Something", "Pizza base", "Bananas", "Orange juice", "Tomatoes",
 ]
 
 
@@ -57,7 +58,7 @@ def test_browser_backend_flow(result):
     assert result["found"]["product"]["barcode"] == "5000157024671"
     assert result["blocked"]["kind"] == "blocked"
     assert result["mystery"]["product"]["mystery"]
-    assert result["failed"]["failed_scans"][0]["barcode"] == "2999999999991"
+    assert result["failed"]["failed_scans"][0]["barcode"] == "2899999999991"
     assert result["easyCash"]["ok"]
     assert result["saved"]["shop_name"] == "Corner Shop"
     assert not result["badSetting"]["ok"]
@@ -68,3 +69,15 @@ def test_browser_backend_flow(result):
     assert result["edited"]["product"]["brand"] == "Heinz"
     assert result["hidden"]["kind"] == "blocked"
     assert result["newCard"]["card"]["barcode"] == card_barcode_for(3)
+
+
+def test_browser_quick_items_and_backup(result):
+    assert {p["barcode"] for p in result["quick"]} == {d["barcode"] for d in QUICK_DEFAULTS}
+    assert result["newQuick"]["product"]["icon"] == "strawberry"
+    settings, cards, products = parse_backup(result["backup"])
+    assert settings["shop_name"] == "Corner Shop" and len(cards) == 3 and len(products) == 15
+    assert not result["badBackup"]["ok"]
+    assert result["restored"]["settings"]["shop_name"] == "Restored"
+    after = result["afterRestore"]["products"]
+    assert len(after) == 2 and after[0]["image"] == ""
+    assert result["cardAfterRestore"]["card"]["barcode"] == card_barcode_for(3)
