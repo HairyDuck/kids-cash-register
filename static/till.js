@@ -628,6 +628,7 @@
 
   function fullscreenSupported() {
     var root = document.documentElement;
+    if (document.fullscreenEnabled === false && !document.webkitFullscreenEnabled) return false;
     return Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
   }
 
@@ -1280,16 +1281,20 @@
       seen = localStorage.getItem("kids-cash-register:welcomed") === "1";
       localStorage.setItem("kids-cash-register:welcomed", "1");
     } catch (err) { /* Show the welcome each visit when storage is blocked. */ }
-    if (seen) return;
+    var offerFullscreen = fullscreenSupported() && !fullscreenElement();
+    if (seen && !offerFullscreen) return;
     mode = "welcome";
     openSheet(
       "<div class='centre'>" + icon("basket", "hero-icon bounce") +
       "<h2 id='overlay-title'>Welcome to Kids Cash Register</h2>" +
       "<p class='big-note'>Scan a real barcode with a USB scanner, type the numbers in, or tap Pick items.</p>" +
       "<p class='muted'>Grown-ups: press and hold the shop name at the top to change settings. Everything stays in this browser.</p></div>" +
-      "<div class='row-actions'>" + button("welcome-try", "plus", "Try a sample") + button("welcome-go", "check", "Let's play", "pay-btn go") + "</div>"
+      "<div class='row-actions" + (offerFullscreen ? " welcome-actions" : "") + "'>" + button("welcome-try", "plus", "Try a sample") +
+      button("welcome-go", "check", "Let's play", "pay-btn go") +
+      (offerFullscreen ? button("welcome-full", "expand", "Let's play full screen", "pay-btn go") : "") + "</div>"
     );
     byId("welcome-go").onclick = closeOverlay;
+    if (offerFullscreen) byId("welcome-full").onclick = function () { enterFullscreen(); closeOverlay(); };
     byId("welcome-try").onclick = function () { closeOverlay(); handleScan("3017620422003", true); };
   }
 

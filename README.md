@@ -80,7 +80,7 @@ No scanner? You can tap **Pick items**, type barcodes in, or use the camera in t
 
 ### In your browser
 
-Open **[hairyduck.github.io/kids-cash-register](https://hairyduck.github.io/kids-cash-register/)** and start scanning. Settings, cards and items are saved in your browser's local storage, so [keep a backup](#backups).
+Open **[hairyduck.github.io/kids-cash-register](https://hairyduck.github.io/kids-cash-register/)** and choose **Let's play** or **Let's play full screen**. Settings, cards and items are saved in your browser's local storage, so [keep a backup](#backups).
 
 ### Docker
 

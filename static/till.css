@@ -548,6 +548,8 @@ button.shop-item { cursor: pointer; min-height: 56px; }
 .manual-scan { display: none; gap: 8px; margin-top: 10px; }
 .admin .manual-scan, .hosted .manual-scan, .hosted .mobile-card-picker { display: flex; }
 .hosted .centre .hero-icon { width: 100px; height: 100px; }
+.sheet .welcome-actions button { flex: 1 1 auto; }
+.sheet .welcome-actions .pay-btn { font-size: 20px; }
 #camera-scan { min-width: 48px; padding: 0 10px; font-size: 20px; flex-shrink: 0; }
 .camera-view { flex: 1 1 0; min-height: 200px; width: 100%; object-fit: cover; border-radius: 18px; background: #000; }
 .noscript { padding: 20px; font-size: 20px; }
@@ -615,6 +617,8 @@ button.shop-item { cursor: pointer; min-height: 56px; }
   .total { font-size: 26px; }
   .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .quick-item .item-name { font-size: 13px; }
+  .sheet .welcome-actions button { flex-basis: 100%; }
+  #welcome-try { order: 1; }
   .tabs button { font-size: 15px; gap: 4px; padding: 0 4px; }
   .row-actions button { padding: 0 8px; gap: 6px; }
   .sheet:not(.admin) .row-actions .ghost-btn { font-size: 17px; }
