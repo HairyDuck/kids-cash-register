@@ -59,14 +59,14 @@ You don't need much, and second-hand kit is fine.
 
 | | Item | Notes |
 |---|---|---|
-| 💻 | **A touchscreen computer** | An old touchscreen laptop, tablet or all-in-one PC, or a Raspberry Pi with a touchscreen |
+| 💻 | **A touchscreen computer** | An old all-in-one PC with a touchscreen, an old touchscreen laptop or tablet, or a Raspberry Pi with a touchscreen |
 | 🔎 | **A cheap USB barcode scanner** | Any basic one from eBay or Amazon that acts like a keyboard. Most do |
 | 🔈 | Speakers *(optional)* | For speech and beeps |
 | 🖨️ | A printer *(optional)* | For printing play cards |
 | 📶 | An RFID reader and tags *(planned)* | Tap-to-pay isn't supported yet, so hold off buying one |
 | 🌐 | Internet access | Needed the first time you scan each product |
 
-No scanner? You can tap **Pick items**, type barcodes in, or use the camera in the browser version on supported devices such as Android phones.
+No scanner? You can tap **Pick items**, type barcodes in, or use the camera in the browser version on an iPhone, iPad or Android device.
 
 ## Get started
 
@@ -267,4 +267,4 @@ Barcodes that can't be found are listed under **Shopkeeper → Items**. All pric
 
 ## Licence
 
-The code is released under the [MIT licence](LICENSE). Product data and images belong to their respective sources.
+The code is released under the [MIT licence](LICENSE). Product data and images belong to their respective sources. The bundled barcode reader in `web/vendor/` has its [own licences](web/vendor/barcode-detector/LICENSE.txt).

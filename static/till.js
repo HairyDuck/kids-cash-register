@@ -41,6 +41,8 @@
   var autoFullscreen = !hosted;
   var cameraStream = null;
   var cameraTimer = null;
+  var cameraSession = 0;
+  var nativeDetector = null;
   var paying = false;
   var lastScan = { code: "", at: 0 };
   var shopTab = "cards";
@@ -1206,43 +1208,73 @@
 
   /* Extras for visitors to the hosted version */
 
+  function loadDetector() {
+    return nativeDetector ? Promise.resolve(nativeDetector) : window.TillLocalApi.loadDetector();
+  }
+
   function openCamera() {
     mode = "camera";
+    var session = ++cameraSession;
+    function live() { return mode === "camera" && session === cameraSession; }
     openSheet(
       "<h2 id='overlay-title'>Scan with the camera</h2>" +
-      "<video class='camera-view' id='camera-view' playsinline muted></video>" + ERROR_LINE +
+      "<video class='camera-view' id='camera-view' playsinline muted autoplay></video>" + ERROR_LINE +
       "<div class='row-actions'>" + button("camera-close", "close", "Close") + "</div>"
     );
     byId("camera-close").onclick = closeOverlay;
-    var detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+    var note = byId("sheet-error");
+    note.textContent = "Starting the camera…";
+    var reader = loadDetector().then(function (Detector) {
+      return new Detector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+    });
+    reader.catch(function () { if (live()) showError("Could not load the barcode reader. Check your connection and try again."); });
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+    }).then(function (stream) {
+      if (!live()) { stream.getTracks().forEach(function (track) { track.stop(); }); return; }
       cameraStream = stream;
-      if (mode !== "camera") { stopCamera(); return; }
       var video = byId("camera-view");
+      video.muted = true; /* iOS only plays inline video that is muted. */
       video.srcObject = stream;
       video.play().catch(function () {});
-      (function look() {
-        if (mode !== "camera") return;
-        detector.detect(video).then(function (codes) {
-          if (mode !== "camera") return;
-          if (codes.length) { closeOverlay(); handleScan(codes[0].rawValue, true); }
-          else cameraTimer = setTimeout(look, 250);
-        }).catch(function () { cameraTimer = setTimeout(look, 500); });
-      })();
-    }).catch(function () { showError("Could not open the camera. Check the browser's camera permission."); });
+      reader.then(function (detector) {
+        if (!live()) return;
+        note.textContent = "Hold the barcode steady in front of the camera.";
+        (function look() {
+          if (!live()) return;
+          if (video.readyState < 2) { cameraTimer = setTimeout(look, 200); return; }
+          detector.detect(video).then(function (codes) {
+            if (!live()) return;
+            if (codes.length) { closeOverlay(); handleScan(codes[0].rawValue, true); }
+            else cameraTimer = setTimeout(look, 200);
+          }).catch(function () { if (live()) cameraTimer = setTimeout(look, 500); });
+        })();
+      }).catch(function () { if (live()) stopCamera(); });
+    }, function () { if (live()) showError("Could not open the camera. Check the browser's camera permission."); });
+  }
+
+  function offerCamera() {
+    var btn = byId("camera-scan");
+    btn.innerHTML = glyph("camera");
+    btn.classList.remove("hidden");
+    btn.onclick = openCamera;
+  }
+
+  function setUpCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    var fallback = function () { if (window.WebAssembly) offerCamera(); };
+    if (!window.BarcodeDetector) { fallback(); return; }
+    window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+      if (formats.indexOf("ean_13") < 0) { fallback(); return; }
+      nativeDetector = window.BarcodeDetector;
+      offerCamera();
+    }).catch(fallback);
   }
 
   function setUpHosted() {
     document.body.classList.add("hosted");
-    if (window.BarcodeDetector && navigator.mediaDevices) {
-      window.BarcodeDetector.getSupportedFormats().then(function (formats) {
-        if (formats.indexOf("ean_13") < 0) return;
-        var btn = byId("camera-scan");
-        btn.innerHTML = glyph("camera");
-        btn.classList.remove("hidden");
-        btn.onclick = openCamera;
-      }).catch(function () { /* Camera scanning stays hidden. */ });
-    }
+    setUpCamera();
     var seen = false;
     try {
       seen = localStorage.getItem("kids-cash-register:welcomed") === "1";

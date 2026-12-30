@@ -57,6 +57,7 @@ def build(output: Path) -> Path:
         shutil.rmtree(output)
     shutil.copytree(ROOT / "static", output)
     shutil.copy(ROOT / "web" / "local-api.js", output / "local-api.js")
+    shutil.copytree(ROOT / "web" / "vendor", output / "vendor")
     (output / "config.js").write_text(f"window.TillConfig = {json.dumps(shared_config())};\n", encoding="utf-8")
     _rewrite(output / "index.html", '<script src="icons.js">')
     _rewrite(output / "print-cards.html", "<script>")

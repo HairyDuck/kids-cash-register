@@ -28,6 +28,6 @@ I'm not much of a 3D modeller, so I've made a [space for the community](../hardw
 
 ## Built to share
 
-I've open-sourced Kids Cash Register so other families can have a go. You don't need much kit. An old touchscreen computer and a cheap barcode scanner are enough, and there's a version that runs straight in the browser.
+I've open-sourced Kids Cash Register so other families can have a go. You don't need much kit. A cheap barcode scanner and something like an old all-in-one PC with a touchscreen or an old touchscreen laptop are enough, and there's a version that runs straight in the browser.
 
 If your family builds one, or you have an idea to make it better, I'd love to hear about it.

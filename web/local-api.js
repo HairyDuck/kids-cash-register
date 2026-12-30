@@ -594,5 +594,32 @@
     }
   }
 
-  root.TillLocalApi = { request: request, printUrl: "print-cards.html", candidates: candidates, playPrice: playPrice, guessIcon: guessIcon, isUnsuitable: isUnsuitable };
+  /* Camera scanning for browsers without a built-in reader, such as Safari */
+
+  var detectorLoading = null;
+
+  function loadDetector() {
+    if (detectorLoading) return detectorLoading;
+    var folder = "vendor/barcode-detector/";
+    detectorLoading = new Promise(function (done, reject) {
+      if (root.BarcodeDetectionAPI) { done(); return; }
+      var script = root.document.createElement("script");
+      script.src = folder + "barcode-detector.js";
+      script.onload = done;
+      script.onerror = function () { script.remove(); reject(new Error("Could not load the barcode reader")); };
+      root.document.head.appendChild(script);
+    }).then(function () {
+      var lib = root.BarcodeDetectionAPI;
+      return Promise.resolve(lib.prepareZXingModule({
+        overrides: { locateFile: function (path, prefix) { return /\.wasm$/.test(path) ? folder + path : prefix + path; } },
+        fireImmediately: true
+      })).then(function () { return lib.BarcodeDetector; }, function (err) { lib.purgeZXingModule(); throw err; });
+    }).catch(function (err) {
+      detectorLoading = null;
+      throw err;
+    });
+    return detectorLoading;
+  }
+
+  root.TillLocalApi = { request: request, printUrl: "print-cards.html", loadDetector: loadDetector, candidates: candidates, playPrice: playPrice, guessIcon: guessIcon, isUnsuitable: isUnsuitable };
 })(typeof window !== "undefined" ? window : globalThis);

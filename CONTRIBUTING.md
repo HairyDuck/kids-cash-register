@@ -18,7 +18,6 @@ Thanks for wanting to help. Whether you're a parent with an idea or a developer 
 - Receipt printer support
 - Translations and more currencies
 - More free product databases
-- Camera scanning on iPhone and iPad
 
 ## Getting set up
 
@@ -50,6 +49,7 @@ To try your changes in Docker, run `docker compose up --build`.
 | `till/` | Storage, barcodes, product lookup, settings, backups and speech |
 | `static/` | The shared interface, in plain HTML, CSS and JavaScript |
 | `web/local-api.js` | Browser-only backend for the hosted version |
+| `web/vendor/` | Bundled barcode reader for browsers without one, such as Safari |
 | `deploy/` | Static site build script and Raspberry Pi service |
 | `hardware/` | Community hardware and 3D print designs |
 | `tests/` | pytest suite, which runs offline |

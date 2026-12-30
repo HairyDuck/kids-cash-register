@@ -4,10 +4,14 @@ The software is only half of a toy till. This is the home for community designs 
 
 **Are you good with CAD or a 3D printer? We'd love your help.**
 
+## Choosing a computer
+
+An old all-in-one PC with a touchscreen makes a good till, because the computer and screen come in one unit. An old touchscreen laptop or tablet works too, or you can pair a Raspberry Pi with a touchscreen.
+
 ## Parts we'd love to see
 
 - A full till case for a Raspberry Pi and touchscreen
-- Stands and mounts for tablets and common touchscreen sizes
+- Stands and mounts for all-in-one PCs, tablets and common touchscreen sizes
 - Holders and stands for handheld barcode scanners
 - An RFID or NFC card reader, or a pretend card machine
 - A cash drawer with coin and note slots

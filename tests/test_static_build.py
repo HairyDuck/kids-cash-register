@@ -32,6 +32,11 @@ def test_build_uses_relative_paths(dist):
         assert "local-api.js" in html
 
 
+def test_build_bundles_barcode_reader(dist):
+    for name in ("barcode-detector.js", "zxing_reader.wasm", "LICENSE.txt"):
+        assert (dist / "vendor" / "barcode-detector" / name).is_file()
+
+
 @pytest.fixture(scope="module")
 def result(dist, tmp_path_factory):
     node = shutil.which("node")
