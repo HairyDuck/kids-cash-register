@@ -352,6 +352,18 @@ class Store:
         assert card is not None
         return card
 
+    def rename_card(self, card_id: int, name: str) -> dict[str, Any]:
+        name = " ".join(name.split())
+        if not name or len(name) > 24:
+            raise ValueError("Card name must be 1 to 24 characters")
+        with self.connect() as conn:
+            cur = conn.execute("UPDATE cards SET name = ? WHERE id = ?", (name, card_id))
+            if cur.rowcount != 1:
+                raise KeyError("Card not found")
+        card = self.get_card(card_id)
+        assert card is not None
+        return card
+
     def set_card_balance(self, card_id: int, balance_pence: int) -> dict[str, Any]:
         if balance_pence < 0 or balance_pence > 99999:
             raise ValueError("Balance must be between 0 and 999.99")

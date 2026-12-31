@@ -52,6 +52,10 @@ const call = (p, body, method) => api.request(p, body ? { method: method || "POS
   out.edited = await call("/api/products/5000157024671", { name: "Beans", visibility: "hide" }, "PATCH");
   out.hidden = await call("/api/scan", { code: "5000157024671", shop: true });
   out.newCard = await call("/api/cards", { name: "Jo", colour: "gold", balance_pence: 500 });
+  out.renamed = await call("/api/cards/3/name", { name: "  Kit  " });
+  out.blankName = await call("/api/cards/3/name", { name: "   " });
+  out.missingName = await call("/api/cards/999/name", { name: "Mo" });
+  out.cardsAfterRename = (await call("/api/cards")).cards;
   out.quick = (await call("/api/quick-items")).products;
   out.newQuick = await call("/api/quick-items", { name: "Strawberries", price_pence: 300 });
   out.backup = (await call("/api/backup")).backup;

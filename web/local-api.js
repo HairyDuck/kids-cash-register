@@ -382,6 +382,16 @@
     return { card: withSvg(card) };
   }
 
+  function renameCard(id, value) {
+    var name = clean(value);
+    if (!name || name.length > 24) fail("Card name must be 1 to 24 characters");
+    var cards = getCards();
+    var card = cards.filter(function (c) { return c.id === id; })[0] || fail("Card not found");
+    card.name = name;
+    write("cards", cards);
+    return card;
+  }
+
   function setBalance(id, value) {
     var cards = getCards();
     var card = cards.filter(function (c) { return c.id === id; })[0] || fail("Card not found");
@@ -579,6 +589,7 @@
     }
     if (method === "PATCH" && (m = path.match(/^\/api\/products\/([0-9]+)$/))) return editProduct(m[1], body);
     if (method === "POST" && (m = path.match(/^\/api\/products\/([0-9]+)\/image$/))) return uploadImage(m[1], body);
+    if (method === "POST" && (m = path.match(/^\/api\/cards\/([0-9]+)\/name$/))) return { card: renameCard(Number(m[1]), body.name) };
     if (method === "POST" && (m = path.match(/^\/api\/cards\/([0-9]+)\/balance$/))) return { card: setBalance(Number(m[1]), body.balance_pence) };
     fail("Not found");
   }

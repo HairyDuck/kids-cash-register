@@ -76,6 +76,11 @@ def test_browser_backend_flow(result):
     assert result["edited"]["product"]["brand"] == "Heinz"
     assert result["hidden"]["kind"] == "blocked"
     assert result["newCard"]["card"]["barcode"] == card_barcode_for(3)
+    assert result["renamed"]["card"]["name"] == "Kit"
+    assert not result["blankName"]["ok"]
+    assert not result["missingName"]["ok"]
+    renamed = next(c for c in result["cardsAfterRename"] if c["id"] == 3)
+    assert renamed["name"] == "Kit" and renamed["barcode"] == card_barcode_for(3)
 
 
 def test_browser_quick_items_and_backup(result):

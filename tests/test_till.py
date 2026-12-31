@@ -121,6 +121,26 @@ def test_card_checkout_takes_play_money(client):
     assert data["sale"]["card"]["balance_pence"] == card["balance_pence"] - 240
 
 
+def test_existing_card_can_be_renamed(client):
+    http, store = client
+    card = store.get_card_by_barcode(card_barcode_for(1))
+    original_barcode = card["barcode"]
+    original_balance = card["balance_pence"]
+    renamed = http.post(f"/api/cards/{card['id']}/name", json={"name": "  Jo  "}).get_json()
+    assert renamed["ok"] and renamed["card"]["name"] == "Jo"
+    saved = store.get_card(card["id"])
+    assert saved["name"] == "Jo"
+    assert saved["barcode"] == original_barcode
+    assert saved["balance_pence"] == original_balance
+    blank = http.post(f"/api/cards/{card['id']}/name", json={"name": "   "})
+    assert blank.status_code == 400
+    assert store.get_card(card["id"])["name"] == "Jo"
+    too_long = http.post(f"/api/cards/{card['id']}/name", json={"name": "A" * 25})
+    assert too_long.status_code == 400
+    missing = http.post("/api/cards/999/name", json={"name": "Jo"})
+    assert missing.status_code == 404
+
+
 def test_pages_use_the_kids_cash_register_name(client):
     http, _store = client
     home = http.get("/").get_data(as_text=True)

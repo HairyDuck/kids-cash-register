@@ -49,7 +49,7 @@
   var shopTab = "cards";
   var audioCtx = null;
   var speechAudio = null;
-  var draft = { name: "", price: "", colour: "teal", barcode: "", item: null };
+  var draft = { name: "", price: "", colour: "teal", barcode: "", item: null, cardId: 0 };
 
   function byId(id) { return document.getElementById(id); }
   function each(selector, fn) { Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }
@@ -656,7 +656,7 @@
     }
   }
 
-  function inAdmin() { return ["shopkeeper", "new-card", "add-item", "edit-item", "edit-name", "edit-price", "welcome", "restore"].indexOf(mode) >= 0; }
+  function inAdmin() { return ["shopkeeper", "new-card", "rename-card", "add-item", "edit-item", "edit-name", "edit-price", "welcome", "restore"].indexOf(mode) >= 0; }
 
   function maybeAutoFullscreen() {
     if (!autoFullscreen || inAdmin() || fullscreenElement()) return;
@@ -741,8 +741,11 @@
         var row = document.createElement("div");
         row.className = "shop-item";
         row.innerHTML = "<div class='mini-card " + card.colour + "'><strong>" + escapeHtml(card.name) + "</strong><div>" + money(card.balance_pence) + "</div></div>" +
-          "<button class='small-btn' type='button'>" + glyph("plus") + "<span>Top up " + settings.currency + "20</span></button>";
-        row.querySelector("button").onclick = function () {
+          "<div class='card-actions'>" +
+          "<button class='small-btn' data-rename type='button' aria-label='Rename " + escapeHtml(card.name) + "'>" + glyph("edit") + "<span>Rename</span></button>" +
+          "<button class='small-btn' data-topup type='button'>" + glyph("plus") + "<span>Top up " + settings.currency + "20</span></button></div>";
+        row.querySelector("[data-rename]").onclick = function () { startRenameCard(card); };
+        row.querySelector("[data-topup]").onclick = function () {
           send("/api/cards/" + card.id + "/balance", { balance_pence: Math.min(99999, card.balance_pence + 2000) }).then(loadCards).catch(offline);
         };
         list.appendChild(row);
@@ -785,6 +788,34 @@
     });
     byId("card-cancel").onclick = function () { openShopkeeper("cards"); };
     bindField("card-name", "name", 24, false, submitNewCard);
+  }
+
+  function startRenameCard(card) {
+    mode = "rename-card";
+    draft.cardId = card.id;
+    draft.name = card.name;
+    renderRenameCard();
+  }
+
+  function renderRenameCard() {
+    mode = "rename-card";
+    openSheet(
+      "<h2 id='overlay-title'>Rename card</h2>" +
+      "<label class='eyebrow' for='card-name'>Name</label>" +
+      "<input class='form-value form-input' id='card-name' type='text' maxlength='24' autocomplete='off' placeholder='Card name' value='" + escapeHtml(draft.name) + "'>" +
+      keyboardHtml("text") + ERROR_LINE +
+      "<div class='row-actions'>" + button("card-cancel", "close", "Cancel") + button("card-save", "check", "Save", "pay-btn") + "</div>",
+      "admin"
+    );
+    function submitRename() {
+      send("/api/cards/" + draft.cardId + "/name", { name: draft.name }).then(function (data) {
+        if (!data.ok) { showError(data.error || "Could not rename the card"); return; }
+        openShopkeeper("cards");
+      }).catch(offline);
+    }
+    byId("card-cancel").onclick = function () { openShopkeeper("cards"); };
+    byId("card-save").onclick = submitRename;
+    bindField("card-name", "name", 24, false, submitRename);
   }
 
   /* Items */

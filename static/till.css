@@ -520,6 +520,7 @@ button.shop-item { cursor: pointer; min-height: 56px; }
 .row-text small { color: var(--muted); font-size: 14px; }
 .item-row.is-hidden .thumb, .item-row.is-hidden strong { opacity: 0.45; }
 .mini-card { border-radius: 12px; color: white; padding: 8px 12px; min-width: 0; flex: 1; max-width: 240px; }
+.card-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .tabs { display: flex; gap: 8px; }
 .tabs button { flex: 1; min-width: 0; padding: 0 8px; }
 .ghost-btn.active, .small-btn.active { background: var(--teal); color: white; }
@@ -622,6 +623,10 @@ button.shop-item { cursor: pointer; min-height: 56px; }
   .tabs button { font-size: 15px; gap: 4px; padding: 0 4px; }
   .row-actions button { padding: 0 8px; gap: 6px; }
   .sheet:not(.admin) .row-actions .ghost-btn { font-size: 17px; }
+  .shop-item { flex-wrap: wrap; }
+  .mini-card { max-width: none; flex-basis: 100%; }
+  .card-actions { width: 100%; }
+  .card-actions .small-btn { flex: 1; min-width: 0; }
 }
 
 /* Short landscape phones; excludes the 800x480 Pi screen */

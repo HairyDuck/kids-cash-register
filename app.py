@@ -528,6 +528,18 @@ def add_card():
     return jsonify({"ok": True, "card": item})
 
 
+@app.post("/api/cards/<int:card_id>/name")
+def card_name(card_id: int):
+    payload = json_body()
+    try:
+        card = store.rename_card(card_id, str(payload.get("name") or ""))
+    except KeyError:
+        return money_error("Card not found", 404)
+    except ValueError as exc:
+        return money_error(str(exc))
+    return jsonify({"ok": True, "card": public_card(card)})
+
+
 @app.post("/api/cards/<int:card_id>/balance")
 def card_balance(card_id: int):
     payload = json_body()
