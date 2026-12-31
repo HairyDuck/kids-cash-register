@@ -380,7 +380,10 @@ def import_backup():
             data = item.pop("image_data")
             previous = old.get(item["barcode"])
             if data:
-                item["image_file"] = store_image(item["barcode"], lambda path: save_image(data, path), versioned=True)
+                # Bind the picture now: the loop variable would otherwise change before the write runs.
+                item["image_file"] = store_image(
+                    item["barcode"], lambda path, payload=data: save_image(payload, path), versioned=True
+                )
                 if item["image_file"]:
                     written.append(item["image_file"])
             elif previous and item["image_url"] and previous["image_url"] == item["image_url"]:
@@ -551,26 +554,32 @@ def card_svg(card_id: int):
 
 
 def lan_addresses() -> list[str]:
+    """Return IPv4 addresses other devices on the home network can use.
+
+    A UDP connect picks the address used for the default route without sending
+    a packet. Hostname lookup then adds any other local addresses. Both work on
+    Windows, macOS and Linux, so the startup message does not depend on ifconfig.
+    """
     found: list[str] = []
+
+    def remember(address: str) -> None:
+        if address and not address.startswith("127.") and address not in found:
+            found.append(address)
+
     try:
         probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        probe.connect(("8.8.8.8", 80))
-        found.append(probe.getsockname()[0])
-        probe.close()
+        try:
+            probe.connect(("8.8.8.8", 80))
+            remember(probe.getsockname()[0])
+        finally:
+            probe.close()
     except OSError:
         pass
     try:
-        import subprocess
-
-        output = subprocess.check_output(["ifconfig"], text=True, stderr=subprocess.DEVNULL)
-    except (OSError, subprocess.CalledProcessError):
-        output = ""
-    for line in output.splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and parts[0] == "inet":
-            address = parts[1]
-            if not address.startswith("127.") and address not in found:
-                found.append(address)
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            remember(info[4][0])
+    except OSError:
+        pass
     return found
 
 

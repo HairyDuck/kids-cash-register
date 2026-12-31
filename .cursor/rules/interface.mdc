@@ -1,0 +1,14 @@
+---
+description: Till interface and browser backend
+globs: static/**/*,web/local-api.js
+alwaysApply: false
+---
+
+# Interface
+
+- Plain HTML, CSS and JavaScript. No framework and no build step.
+- Design for little hands: big targets, pictures over words, and no dead ends.
+- USB scanners type digits and then Enter. Camera scanning is a hosted extra, with the vendored reader when the browser has none.
+- Show a clear message when a request fails. Do not leave a control stuck.
+- Use semantic controls, visible focus, and `role="alert"` or a live region for status that must be announced.
+- Escape any product name or other catalogue text before putting it in HTML.

@@ -21,9 +21,7 @@ from till.barcode import (
 from till.lookup import (
     LookupError,
     lookup_product,
-    product_from_openlibrary,
     product_from_payload,
-    product_from_upcitemdb,
     safe_image_url,
 )
 from till.store import Store
@@ -299,6 +297,12 @@ def test_scan_without_check_digit_finds_products_and_cards(client, monkeypatch):
     assert found["product"]["barcode"] == "8008698002070"
     card = http.post("/api/scan", json={"code": "990000000001"}).get_json()
     assert card["card"]["barcode"] == card_barcode_for(1)
+
+
+def test_lan_addresses_skip_loopback():
+    addresses = till_app.lan_addresses()
+    assert all(not address.startswith("127.") for address in addresses)
+    assert len(addresses) == len(set(addresses))
 
 
 def test_ambiguous_scan_tries_both_readings(client, monkeypatch):

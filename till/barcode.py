@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+# GS1 reserves 99 for coupons. Play cards use that range so a shop scanner
+# never treats a real product barcode as a card.
 CARD_PREFIX = "99"
 
 _L = (

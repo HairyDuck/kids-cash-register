@@ -219,6 +219,7 @@ def lookup_product(
 
 
 def safe_image_url(url: str) -> bool:
+    """Accept only public http(s) picture links, never a local or private host."""
     try:
         parsed = urlparse(url)
         host = (parsed.hostname or "").strip().lower().rstrip(".")

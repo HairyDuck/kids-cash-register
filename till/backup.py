@@ -15,6 +15,7 @@ from till.store import CARD_COLOURS, MAX_PRODUCT_NAME, VISIBILITIES
 
 FORMAT = "kids-cash-register-backup"
 VERSION = 1
+# Pictures travel inside the JSON, so a full shop backup can be large.
 MAX_BACKUP_BYTES = 50_000_000
 _DATA_URL = re.compile(r"^data:image/(?:jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)$")
 

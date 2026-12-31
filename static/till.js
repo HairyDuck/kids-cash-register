@@ -1264,6 +1264,7 @@
 
   function setUpCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    // Safari has no barcode reader, so the hosted build loads the bundled one.
     var fallback = function () { if (window.WebAssembly) offerCamera(); };
     if (!window.BarcodeDetector) { fallback(); return; }
     window.BarcodeDetector.getSupportedFormats().then(function (formats) {
@@ -1299,6 +1300,7 @@
   }
 
   function noteKey(event) {
+    // USB scanners type the digits, then Enter. Ignore keys typed into a form.
     if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
     if (event.key === "Enter" || event.key === "Tab") {
       if (scanBuffer.length >= 8) {

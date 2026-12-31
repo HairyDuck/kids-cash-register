@@ -39,6 +39,8 @@ To try the browser-only version:
 .venv/bin/python -m http.server 8000 -d dist
 ```
 
+On Windows, create the environment with `py -m venv .venv` and use `.venv\Scripts\` instead of `.venv/bin/`.
+
 To try your changes in Docker, run `docker compose up --build`.
 
 ## Project layout

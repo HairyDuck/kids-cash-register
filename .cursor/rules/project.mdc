@@ -1,0 +1,18 @@
+---
+description: Kids Cash Register project standards
+alwaysApply: true
+---
+
+# Kids Cash Register
+
+- This is an open-source pretend till for young children. Keep the child's name out of public files, docs and commits.
+- Use UK English in user-facing copy: colour, favour, centre, organisation.
+- Keep Python 3.9 compatible. Use pathlib and avoid OS-specific commands.
+- The self-hosted server (`app.py`, `till/`) and the browser backend (`web/local-api.js`) must expose the same `/api` routes and rules.
+- Settings live in `till/settings.py`. Backup format lives in `till/backup.py` and must stay readable for older files.
+- Database changes must upgrade existing SQLite files in place.
+- Add tests for backend changes. Run `.venv/bin/python -m pytest`.
+- Never collect personal data or add tracking.
+- Keep the interface free of a build step. Check UI changes at 800×480 and on a narrow phone.
+- Do not edit `web/vendor/` unless updating the bundled barcode reader and its licence texts.
+- Local hardware sketches in `till3d/` are not part of the app.

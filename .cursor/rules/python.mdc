@@ -1,0 +1,14 @@
+---
+description: Python conventions for the till server
+globs: app.py,till/**/*.py,deploy/**/*.py,tests/**/*.py
+alwaysApply: false
+---
+
+# Python
+
+- Match the existing style: short module docstrings, comments only where the reason is not obvious.
+- Prefer `from __future__ import annotations` and typed public functions.
+- Return API errors as `{"ok": false, "error": "..."}` with the right status. Do not leak internals.
+- Use parameterised SQL. Validate backups and settings before writing.
+- Product picture downloads must keep using `safe_image_url` and the public-host check.
+- Example: bind loop values in callbacks, `lambda path, payload=data: save_image(payload, path)`.

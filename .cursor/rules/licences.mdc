@@ -1,0 +1,12 @@
+---
+description: Open-source licence duties
+globs: LICENSE,THIRD_PARTY.md,web/vendor/**/*,README.md
+alwaysApply: false
+---
+
+# Licences
+
+- Project code stays MIT. Do not relicense vendored files.
+- When the barcode reader is updated, keep `web/vendor/barcode-detector/LICENSE.txt` complete: MIT texts for barcode-detector and zxing-wasm, Apache-2.0 for zxing-cpp, plus copyright lines.
+- Record the same components in `THIRD_PARTY.md`.
+- The static build must keep copying the vendor folder, including `LICENSE.txt`.

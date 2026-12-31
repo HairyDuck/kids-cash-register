@@ -267,4 +267,4 @@ Barcodes that can't be found are listed under **Shopkeeper → Items**. All pric
 
 ## Licence
 
-The code is released under the [MIT licence](LICENSE). Product data and images belong to their respective sources. The bundled barcode reader in `web/vendor/` has its [own licences](web/vendor/barcode-detector/LICENSE.txt).
+The code is released under the [MIT licence](LICENSE). Product data and images belong to their respective sources. Third-party code is listed in [THIRD_PARTY.md](THIRD_PARTY.md). The bundled barcode reader in `web/vendor/` keeps its [own licences](web/vendor/barcode-detector/LICENSE.txt).
