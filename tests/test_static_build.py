@@ -60,6 +60,8 @@ def test_rules_match_python(result):
 
 
 def test_browser_backend_flow(result):
+    assert result["settingsGet"]["can_exit"] is False
+    assert not result["kioskExit"]["ok"]
     assert result["found"]["product"]["barcode"] == "5000157024671"
     assert result["blocked"]["kind"] == "blocked"
     assert result["mystery"]["product"]["mystery"]

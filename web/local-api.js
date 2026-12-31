@@ -562,8 +562,9 @@
     var key = method + " " + path;
     var m;
     switch (key) {
-      case "GET /api/settings": return { settings: getSettings(), server_speech: false };
+      case "GET /api/settings": return { settings: getSettings(), server_speech: false, can_exit: false };
       case "POST /api/settings": return updateSettings(body);
+      case "POST /api/kiosk/exit": fail("Kiosk exit is not available");
       case "POST /api/scan": return scan(body);
       case "GET /api/products": return listProducts();
       case "POST /api/products": return addProduct(body);

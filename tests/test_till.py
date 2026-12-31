@@ -319,3 +319,27 @@ def test_ambiguous_scan_tries_both_readings(client, monkeypatch):
         assert found["product"]["barcode"] == "0360002914522"
     assert tried == ["0036000291452", "0360002914522"]
     assert store.list_failed_scans() == []
+
+
+def test_kiosk_exit_requires_local_pid_file(client, monkeypatch, tmp_path):
+    http, _store = client
+    monkeypatch.delenv("KIDS_TILL_KIOSK_PID_FILE", raising=False)
+    assert http.get("/api/settings").get_json()["can_exit"] is False
+    assert http.post("/api/kiosk/exit", json={}).status_code == 403
+
+    pid_file = tmp_path / "kiosk.pid"
+    monkeypatch.setenv("KIDS_TILL_KIOSK_PID_FILE", str(pid_file))
+    assert http.get("/api/settings").get_json()["can_exit"] is False
+    assert http.post("/api/kiosk/exit", json={}).status_code == 404
+
+    pid_file.write_text("424242\n", encoding="utf-8")
+    assert http.get("/api/settings").get_json()["can_exit"] is True
+    assert http.get("/api/settings", environ_base={"REMOTE_ADDR": "192.168.1.50"}).get_json()["can_exit"] is False
+    assert http.post("/api/kiosk/exit", json={}, environ_base={"REMOTE_ADDR": "192.168.1.50"}).status_code == 403
+
+    killed = []
+    monkeypatch.setattr(till_app.os, "kill", lambda pid, sig: killed.append((pid, sig)))
+    res = http.post("/api/kiosk/exit", json={})
+    assert res.status_code == 200 and res.get_json() == {"ok": True}
+    assert killed == [(424242, till_app.signal.SIGTERM)]
+    assert not pid_file.exists()

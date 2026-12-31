@@ -52,7 +52,7 @@ To try your changes in Docker, run `docker compose up --build`.
 | `static/` | The shared interface, in plain HTML, CSS and JavaScript |
 | `web/local-api.js` | Browser-only backend for the hosted version |
 | `web/vendor/` | Bundled barcode reader for browsers without one, such as Safari |
-| `deploy/` | Static site build script and Raspberry Pi service |
+| `deploy/` | Static site build script, Raspberry Pi service and Linux Mint kiosk setup |
 | `hardware/` | Community hardware and 3D print designs |
 | `tests/` | pytest suite, which runs offline |
 

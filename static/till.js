@@ -30,6 +30,7 @@
 
   var settings = Object.assign({ shop_name: "Kids Cash Register", currency: "£", block_unsuitable: true, quick_items: true }, LITTLE_ONES);
   var serverSpeech = false;
+  var canExit = false;
   var basket = [];
   var mode = "shop";
   var cashPence = 0;
@@ -680,8 +681,9 @@
     var actions = "";
     if (shopTab === "cards") actions = button("print-cards", "print", "Print cards") + button("new-card", "plus", "New card");
     if (shopTab === "items") actions = button("tab-add", "plus", "Add item");
-    if (shopTab === "settings" && fullscreenSupported()) {
-      actions = button("toggle-fullscreen", "expand", fullscreenElement() ? "Exit full screen" : "Full screen");
+    if (shopTab === "settings") {
+      if (canExit) actions = button("close-kiosk", "close", "Close to desktop");
+      else if (fullscreenSupported()) actions = button("toggle-fullscreen", "expand", fullscreenElement() ? "Exit full screen" : "Full screen");
     }
     openSheet(
       "<h2 id='overlay-title'>Shopkeeper</h2>" +
@@ -698,6 +700,21 @@
     if (byId("print-cards")) byId("print-cards").onclick = function () { window.open(hosted ? window.TillLocalApi.printUrl : "/print/cards", "_blank"); };
     if (byId("new-card")) byId("new-card").onclick = startNewCard;
     if (byId("tab-add")) byId("tab-add").onclick = startAddItem;
+    var closeKiosk = byId("close-kiosk");
+    if (closeKiosk) {
+      closeKiosk.onclick = function () {
+        closeKiosk.disabled = true;
+        send("/api/kiosk/exit", {}).then(function (data) {
+          if (!data.ok) {
+            closeKiosk.disabled = false;
+            showError(data.error || "Could not close the till");
+          }
+        }).catch(function () {
+          closeKiosk.disabled = false;
+          offline();
+        });
+      };
+    }
     var toggleFs = byId("toggle-fullscreen");
     if (toggleFs) {
       toggleFs.onclick = function () {
@@ -1348,6 +1365,7 @@
   applySettings(settings);
   api("/api/settings").then(function (data) {
     serverSpeech = Boolean(data.server_speech);
+    canExit = Boolean(data.can_exit);
     applySettings(data.settings);
     if (hosted) setUpHosted();
   }).catch(function () { setStatus("Could not load settings"); });

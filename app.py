@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import os
+import signal
 import socket
 import sqlite3
 import uuid
@@ -194,13 +195,50 @@ def resolve_scan(code: str) -> list[str]:
     return candidates
 
 
+def kiosk_pid_file() -> Optional[Path]:
+    configured = os.environ.get("KIDS_TILL_KIOSK_PID_FILE", "").strip()
+    return Path(configured) if configured else None
+
+
+def is_local_request() -> bool:
+    return request.remote_addr in ("127.0.0.1", "::1")
+
+
+def can_exit_kiosk() -> bool:
+    pid_file = kiosk_pid_file()
+    return bool(is_local_request() and pid_file and pid_file.is_file())
+
+
 @app.get("/api/settings")
 def get_settings():
     return jsonify({
         "ok": True,
         "settings": store.get_settings(),
         "server_speech": speech_engine() is not None,
+        "can_exit": can_exit_kiosk(),
     })
+
+
+@app.post("/api/kiosk/exit")
+def exit_kiosk():
+    pid_file = kiosk_pid_file()
+    if not is_local_request() or pid_file is None:
+        return money_error("Kiosk exit is not available", 403)
+    try:
+        pid = int(pid_file.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return money_error("Kiosk window is not running", 404)
+    if pid <= 1 or pid == os.getpid():
+        return money_error("Kiosk window is not running", 404)
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pid_file.unlink(missing_ok=True)
+        return money_error("Kiosk window is not running", 404)
+    except PermissionError:
+        return money_error("Could not close the kiosk window", 403)
+    pid_file.unlink(missing_ok=True)
+    return jsonify({"ok": True})
 
 
 @app.post("/api/settings")

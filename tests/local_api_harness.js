@@ -35,6 +35,8 @@ const call = (p, body, method) => api.request(p, body ? { method: method || "POS
     cards: (await call("/api/cards")).cards,
   };
   const items = [{ barcode: "5000157024671", qty: 2 }];
+  out.settingsGet = await call("/api/settings");
+  out.kioskExit = await call("/api/kiosk/exit", {});
   out.found = await call("/api/scan", { code: "500015702467", shop: true });
   out.blocked = await call("/api/scan", { code: "5000299225011", shop: true });
   out.mystery = await call("/api/scan", { code: "2899999999991", shop: true });

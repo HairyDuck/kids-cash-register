@@ -124,6 +124,16 @@ python3 -m venv .venv
 
 Open http://127.0.0.1:8080. On Windows, use `py -m venv .venv` and replace `.venv/bin/` with `.venv\Scripts\`.
 
+### Linux Mint
+
+On a computer that only runs the till, clone the repository and run:
+
+```bash
+bash deploy/linux-mint-kiosk.sh
+```
+
+That installs the till, starts it at boot, logs in automatically and opens it full screen. It also turns off sleep, screen blanking and desktop animations. Undo with `bash deploy/linux-mint-kiosk.sh --undo`. To return to the desktop without a keyboard, press and hold the shop name, open **Settings**, and tap **Close to desktop** (or press Alt+F4).
+
 ### Raspberry Pi
 
 <details>
